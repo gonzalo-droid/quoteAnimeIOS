@@ -17,10 +17,8 @@ xcodebuild -project quoteanime.xcodeproj -scheme QuoteAnimeWidgetExtension \
 xcodebuild test -project quoteanime.xcodeproj -scheme quoteAnime \
   -destination 'platform=iOS Simulator,name=iPhone 17'
 
-# StoreKit testing: the shared scheme `quoteAnime` points at `quoteAnimeTests/Premium.storekit`,
-# so running from Xcode uses the local store. `simctl launch` cannot: simctl has no StoreKit
-# command, and `SKTestSession` aborts outside an XCTest runtime — the purchase flow has to be
-# exercised from Xcode.
+# Local store: the shared scheme `quoteAnime` points at `quoteAnimeTests/Premium.storekit` (monthly and
+# annual), used only when running from Xcode with payments on and a RevenueCat key. `simctl` cannot.
 
 # Run the app in a given language without touching the simulator's settings
 xcrun simctl launch booted com.gonzadev.quoteAnime -AppleLanguages "(en)" -AppleLocale en_US
@@ -35,6 +33,10 @@ xcrun simctl launch booted com.gonzadev.quoteAnime -AppleLanguages "(en)" -Apple
      Products: `FirebaseDatabase`, `FirebaseCrashlytics`, `FirebaseAnalytics`
    - Google Mobile Ads: `https://github.com/googleads/swift-package-manager-google-mobile-ads`  
      Product: `GoogleMobileAds`
+   - RevenueCat: `https://github.com/RevenueCat/purchases-ios-spm` (the SPM mirror of `purchases-ios`)  
+     Product: `RevenueCat` only, app target only (never the widget extension, never RevenueCatUI).
+     Its public key is the build setting `REVENUECAT_API_KEY` → Info.plist `RevenueCatAPIKey`, blank
+     in `RevenueCat.xcconfig`; a real one goes in `RevenueCat.local.xcconfig` (git-ignored).
 
 3. **Add `GoogleService-Info.plist`** (Firebase project config) to the app target root.
 
@@ -76,23 +78,20 @@ quoteAnime/
 ├── App/                    # Entry point + DI composition root
 │   ├── QuoteAnimeApp.swift     @main, creates AppDependencies + AppRouter
 │   ├── AppDependencies.swift   manual DI container (@StateObject at app level)
-│   ├── PremiumConfig.swift     THE switch: usesRealBilling (false = mock, StoreKit asleep)
-│   ├── PremiumServices.swift   builds gate + store + test controls from that switch
+│   ├── PremiumConfig.swift     THE switch: paymentsEnabled (false = nothing sold) + RevenueCat key
+│   ├── PremiumServices.swift   builds gate + store + DEBUG test controls from that switch
 │   └── AppRootView.swift       switches Splash / Onboarding / Main
 ├── Domain/
 │   ├── Model/              Quote, Category, UserPreferences (pure structs)
 │   ├── Analytics/          RoutineAnalytics (protocol, one `log(_:)`) + RoutineAnalyticsEvents
 │   │                       (pure factories — names and params copied verbatim from Android)
-│   ├── Premium/            PremiumGate + PremiumEntitlementSource (protocol) +
-│   │                       PremiumEntitlementDecision (pure) + PremiumStore (protocol) +
-│   │                       AppDistribution (debug / TestFlight / App Store, pure)
+│   ├── Premium/            PremiumGate + PremiumEntitlementSource + PremiumStore (protocols)
 │   ├── Repository/         QuoteRepository, UserPreferencesRepository (protocols)
 │   └── UseCase/            one struct per use case, each wraps a single repo call
 ├── Data/
-│   ├── Premium/            MockPremiumEntitlementSource, UnavailablePremiumStore,
-│   │                       AppTransactionDistributionDetector (switch off);
-│   │                       StoreKitEntitlementSource, StoreKitPremiumStore,
-│   │                       DebugPremiumOverrideSource (#if DEBUG only) (switch on)
+│   ├── Premium/            RevenueCatPremium (entitlement rules), RevenueCatClient (seam),
+│   │                       RevenueCatSDKClient (the only file that links the SDK),
+│   │                       DebugPremiumOverrideSource (#if DEBUG only)
 │   ├── Analytics/          FirebaseRoutineAnalytics (Analytics.logEvent), CrashReporter (Crashlytics non-fatals; collects in Release only, Debug with `-crashlyticsCollection YES`; the "Upload dSYM to Crashlytics" build phase uploads Release dSYMs)
 │   ├── Remote/             QuoteRemoteDataSource (Firebase) + DTOs,
 │   │                       HabitTemplateRemoteDataSource (`/habitTemplates`) + HabitTemplateDTO
@@ -117,6 +116,7 @@ quoteAnime/
 │   │                       HeatmapGrid + CalendarMonthGrid (geometría pura), HabitPalette,
 │   │                       HabitIcons + HabitIconSearch (buscador del selector),
 │   │                       HabitThemeImages + ThemedSuggestionPreview (portadas de las plantillas)
+│   ├── Stats/              StatsView/ViewModel (Estadísticas, Premium)
 │   ├── Subscription/       PaywallView/ViewModel, CancelSubscriptionSheet (hoja de
 │   │                       retención), ManageSubscription, SubscriptionOfferText
 │   ├── Common/             AppLinks (URLs legales y de App Store, espejo de AppLinks.kt)
@@ -128,7 +128,7 @@ quoteAnime/
 │                           that refills them, registered with `.backgroundTask` in QuoteAnimeApp)
 │                           + HabitReminderScheduler + NotificationHelper
 ├── Widget/                 WidgetDataWriter (frase actual) + HabitWidgetDataWriter (snapshot de
-│                           hábitos) + RoutineWidgetRefresher — todos en el target de la app
+│                           hábitos) + RoutineWidgetRefresher + HabitWidgetLock — todos en el target de la app
 
 └── Theme/                  Colors.swift (Color extensions), Typography.swift (Font extensions)
 ```
@@ -152,60 +152,39 @@ quoteAnime/
 
 **Habit validation lives in the use cases**, mirroring Android: `CreateHabitUseCase` / `UpdateHabitUseCase` own the blank-title and `endDate < startDate` checks plus the trimming, and `ToggleHabitCompletionUseCase` rejects an unknown habit, a future day and a day outside the habit's window (`Habit.isActiveOn`). Views must not duplicate these rules — `HabitCalendarMonthView` only *disables* the days the use case would reject.
 
-**Premium — not offered at all right now.** `PremiumConfig.paymentsEnabled` is **`false`**: no
-paywall entry is shown (Settings' premium section; the Mi Rutina "+" can't hit the limit), and
-`PremiumGate.unlocksPremiumFeatures` lifts the free-plan limits — unlimited habits, no padlocked
-suggestions. `isPremium` stays the real entitlement, so ads keep showing. Android has the same switch
-(`PremiumGate.PAYMENTS_ENABLED`). `PremiumGate(source:)` defaults to `paymentsEnabled: true`, so tests
-exercise the paid plan unless they opt out; only `PremiumServices.live` passes the config value.
+**Premium — RevenueCat, not offered right now.** `PremiumConfig.paymentsEnabled` is **`false`** (same
+switch as Android's `PremiumGate.PAYMENTS_ENABLED`): no paywall entry, unlimited habits, no widget
+locked, statistics and streak protector hidden, and **the SDK is never configured** — nor with it on
+and no key. `isPremium` stays the real entitlement, so ads keep showing. Its `///` lists what must be
+done before flipping it. `PremiumGate(source:)` defaults to `paymentsEnabled: true`, so tests exercise
+the paid plan unless they opt out. `PremiumServices.live` is the only composition: gate, paywall store
+and the DEBUG "(solo pruebas)" switch share one source. The direct StoreKit layer, `usesRealBilling`
+and its mock are gone.
 
-**Premium — mock until the production release, StoreKit asleep behind one switch.**
-`PremiumConfig.usesRealBilling` (in `App/PremiumConfig.swift`) is **`false`** by product decision:
-the subscription does not exist in App Store Connect yet. Its `///` lists what must be done before
-flipping it (product, Paid Apps agreement, sandbox test on a device). `PremiumServices.make` reads
-it once and builds everything premium; `PremiumGate.shared` and `AppDependencies.premium` both come
-from `PremiumServices.live`, so there is exactly one entitlement source.
-
-- **Switch `false` (today).** `MockPremiumEntitlementSource` + `UnavailablePremiumStore`. The
-  StoreKit types are passed as factories and **never constructed**, so nothing loads products,
-  listens to `Transaction.updates` or re-syncs. The paywall (`PremiumPurchaseAvailability.comingSoon`)
-  shows the benefits with a disabled "Próximamente", no restore, no manage; free limits apply.
-  DEBUG and TestFlight builds show "Activar/Quitar premium (solo pruebas)", which writes
-  `pref_is_premium`; an App Store install ignores that flag even when it is `true`.
-- **Where the app runs** is `AppDistribution`, decided by an injectable `AppDistributionDetecting`.
-  DEBUG → `.debug`. Release → `.appStore` until proven TestFlight: only a binary whose
-  `appStoreReceiptURL` ends in `sandboxReceipt` asks `AppTransaction.shared`, and only a verified
-  `.sandbox` counts. **Never call `AppTransaction.shared` unconditionally**: with no local app
-  transaction it triggers an interactive App Store sign-in at launch (seen on the simulator).
-  App Review also runs in sandbox, so a reviewer sees the test switch — see `PARITY.md`.
-- **Switch `true`.** Everything below applies again, unchanged from tanda 7.
-
-**Premium (StoreKit 2), behind the switch**: the only type the app talks to about premium is `PremiumGate`
-(`ObservableObject`, `.shared`), and it owns no state — it proxies a `PremiumEntitlementSource`.
-Two implementations: `StoreKitEntitlementSource`, which reads `Transaction.currentEntitlements`
-and listens to `Transaction.updates`, and `DebugPremiumOverrideSource`, which wraps it and is
-compiled **only into DEBUG builds**, so a release binary has exactly one possible answer. The
-entitlement is re-read at launch and on every return to the foreground (`scenePhase`), mirroring
-Android — whose repository documents the foreground re-sync but never wires it up.
-
-- **What actually grants premium** lives in `PremiumEntitlementDecision`, which is pure and takes
-  `EntitlementSnapshot` values rather than `StoreKit.Transaction` (which cannot be constructed in
-  a test). A `.unverified` transaction never grants premium: Android trusts anything Play reports
-  because it has no backend, and that weakness is deliberately not ported.
-- **The cache key is `pref_premium_entitlement_cache`, not `pref_is_premium`.** The old key
-  belongs to the pre-billing mock, whose "Suscribirme" granted premium locally to anyone who
-  tapped it; reusing it would hand all of those users a premium cache. With the switch on,
-  `pref_is_premium` means "QA override" and only counts in DEBUG; with it off, it is the test
-  premium flag and only counts in DEBUG and TestFlight.
-- **Buying** is `PremiumStore` / `StoreKitPremiumStore`, mirroring Android's `BillingRepository`.
-  Play's acknowledgement, its 72-hour deadline and its retry worker have no iOS counterpart:
-  `Transaction.finish()` is local and cannot fail over the network. Restore, conversely, exists
-  only on iOS — the App Store requires it and Play does not.
-- **The four gates** read the same gate and nothing else: `CreateHabitUseCase` (active-habit cap),
-  `HabitTemplate.isLocked(isPremium:)` (locked suggestions), `ShareAdPolicy` (share
-  interstitial) and `BannerAdPolicy` (the banner in the quote opened from Explorar). Losing premium blocks the next creation and never deletes anything.
-- Views that show premium state hold the gate as `@ObservedObject` (`SettingsView`,
-  `HabitEditorView`, `PaywallView`), or they will not redraw when StoreKit changes its mind.
+- **`RevenueCatPremium`** (Android's `BillingRepositoryImpl`) is both the entitlement source and the
+  paywall's store. The flag in `UserDefaults` (`pref_premium_entitlement_cache`, never
+  `pref_is_premium`, which is the DEBUG override) is what keeps Premium offline.
+- **Losing Premium takes a fresh server answer** (`save(_:)`): the SDK's cache turns inactive on its
+  own 3 days after its last fetch, a restore can answer from that cache, and with the server down the
+  SDK may compute the answer on the device. A read that throws writes nothing.
+- Every read-then-write goes through `serialized`; the purchase itself doesn't, so an open store sheet
+  never blocks a sync. A second purchase call joins the one in flight. The SDK starts on first use,
+  never in `init`. Failures other than being offline are Crashlytics non-fatals (`billing_*`).
+- Entitlement `premium`; products `premium_subscription` and `premium_subscription_annual`. Plans,
+  prices and trials come from the current offering; a trial shows only to whoever can still use it.
+- **What it buys**: no ads (`ShareAdPolicy`, `BannerAdPolicy`, on `isPremium`), unlimited habits
+  (`CreateHabitUseCase` and `UnarchiveHabitUseCase` refuse above 3; nothing is ever deleted), the
+  per-habit widget, statistics and the streak protector (`hasPremiumFeatures`). **No theme is sold**:
+  the remote `isPremiumOnly` is ignored.
+- **Per-habit widget lock** (`HabitWidgetLock`): the app decides and the extension only reads
+  `habit_widget_locked` (absent = not locked). Whoever had one placed when the paid version first ran
+  keeps it: recorded once in `habit_widget_kept_from_free`; no habit snapshot = fresh install = nothing
+  to keep.
+- Views and view models that depend on premium observe the gate; `AppDependencies` rewrites the widget
+  snapshot and the lock whenever the entitlement changes.
+- **Streak protector** lives in `CalculateStreakUseCase(protectedGapsPerMonth:)`; the global streak and
+  the statistics' best streak are never protected. Day distances use `Calendar.days(from:to:)` (noon to
+  noon): with a clock change at midnight, two starts of day can be 23 h apart.
 
 **Navigation**: `AppRouter` holds `currentScreen: AppScreen` (splash/onboarding/main) and `navigationPath: [AppRoute]` (typed, so a deep link can see what is on screen). `AppRootView` switches the root; `MainContainerView` wraps `NavigationStack` for in-app push navigation using `AppRoute` enum cases.
 
@@ -271,7 +250,7 @@ struct UserPreferences { selectedCategoryIds, notificationsEnabled, notification
 - Categories derived dynamically from unique `anime` field values (19 hoy, 307 frases)
 - Node `/habitTemplates/{id}` — `title` (an **Android string-resource key**, e.g. `template_theme_ninja`,
   or a literal text), `iconKey`, `order`, `themeColorIndex?`, `themeKey?`, `isPremiumOnly`. Read once
-  per editor / onboarding with `getData()`; `GetHabitTemplatesUseCase` falls back to
+  per editor / onboarding with `getData()` (`isPremiumOnly` is ignored); `GetHabitTemplatesUseCase` falls back to
   `DefaultHabitTemplates` when it is empty, missing, unreachable or entirely invalid. Screens show
   the bundled list first and swap in the remote one. `HabitTemplateTitles` maps Android keys to
   catalog text; an unknown key drops the template (never shown raw). **Absent in production as of
@@ -380,7 +359,7 @@ cierto, corrígelo aquí — el agente la trata como autoridad por encima de sus
 | Android (sólo lectura) | `/Volumes/Neko/AndroidStudioProjects/quoteAnime` | `gonzalo-droid/quoteAnime` |
 | iOS (donde se escribe) | `/Volumes/Neko/apps_ios/quoteAnime` | `gonzalo-droid/quoteAnimeIOS` |
 
-No hay tag de sincronización en el repo Android: `ios-synced` nunca se ha creado. El alcance sale
+El tag `ios-synced` del repo Android existe (`0b76ed0`, 2026-08-18) y va atrasado. El alcance sale
 de **`PARITY.md`**, que es el libro mayor de este par: léelo antes de calcular cualquier brecha.
 
 **2. Build y tests** — ver [Build & Run](#build--run). Proyecto Xcode clásico,
@@ -417,16 +396,11 @@ una clave le falta cualquiera de los dos idiomas.
 
 **6. Decisiones de producto que condicionan el port**
 
-- **StoreKit 2 está implementado pero dormido, por decisión de producto.** Todo el premium pasa
-  por un interruptor, `PremiumConfig.usesRealBilling`, que hoy está en **`false`**: el mock responde,
-  y los tipos de StoreKit ni siquiera se construyen. Ver
-  [Key patterns → Premium](#key-patterns), que es el reglamento completo, y `PARITY.md` para la
-  divergencia con Play Billing. Portar trabajo de billing de Android significa respetar el
-  interruptor: el comportamiento tiene que funcionar con el switch en `false` (paywall
-  "Próximamente") y en `true`. **Nunca cambies el switch a `true`**: requiere el producto en App
-  Store Connect, el acuerdo de apps pagas y una prueba en sandbox — es un fork, pregunta.
-  **Nunca llames `AppTransaction.shared` sin condición**: dispara un login interactivo del App Store
-  al arrancar.
+- **Premium va por RevenueCat y está apagado, por decisión de producto** (2026-12-01): un solo
+  interruptor, `PremiumConfig.paymentsEnabled = false`, y con él apagado el SDK ni se configura. Ver
+  [Key patterns → Premium](#key-patterns). **Nunca lo enciendas**: requiere productos, contrato,
+  RevenueCat, ficha de privacidad y prueba en sandbox — es un fork, pregunta. **Ninguna clave en el
+  repo.** Ningún tema se vende.
 - **Idioma de la app: fila "Idioma" en Ajustes que abre los Ajustes del iPhone.** iOS no deja que
   una app cambie su propio idioma; la elección por app vive en Ajustes › QuoteAnime › Idioma (iOS la
   muestra porque la app trae `en` y `es`) y al cambiarla relanza la app y el widget. La fila
@@ -474,6 +448,9 @@ una clave le falta cualquiera de los dos idiomas.
 
 - `core.fileMode` ya está en `false` (el volumen externo hacía ver ~83 archivos modificados por
   cambios de permisos). Si vuelve a aparecer esa avalancha, revísalo antes de commitear.
+- **Sin simulador (poca memoria)**: la lógica se puede probar en macOS con un paquete SwiftPM temporal
+  que copie `Domain/`, los view models y sus tests, con un target llamado `quoteAnime`. Fallan sólo los
+  tests que leen el catálogo compilado o los assets. Nada de esto sustituye la suite en el simulador.
 - **Nunca `git add -A` aquí.** Stagea tus archivos por nombre: el árbol suele cargar trabajo sin
   commitear que es de otro run y no tuyo.
 - Los archivos fuente nuevos **no** necesitan paso en Xcode — el proyecto usa carpetas

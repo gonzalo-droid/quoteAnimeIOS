@@ -8,6 +8,18 @@ Versions follow `MAJOR.MINOR.PATCH` — bumped in Xcode under `MARKETING_VERSION
 
 ## [Unreleased]
 
+### Added
+- **Premium con RevenueCat** (apagado hasta la 1.3.0): planes mensual y anual, "Restaurar compras", privacidad y términos en el paywall.
+- **Estadísticas** de semana, mes y año y **protector de racha** (2 días sueltos al mes por hábito), solo con Premium y con los pagos encendidos.
+
+### Changed
+- Con los pagos encendidos, el widget por hábito es Premium y sin él muestra un candado; quien ya tenía uno puesto al actualizar lo conserva.
+- Con los pagos encendidos, restaurar un hábito archivado también respeta el límite de tu plan, y la app te avisa.
+- Los temas Pokémon y Black Clover son gratis, también en la bienvenida, que ahora se desplaza si no entra en la pantalla.
+
+### Removed
+- El premium simulado y el botón de prueba en TestFlight.
+
 ## [1.2.2] — 2026-12
 
 ### Added

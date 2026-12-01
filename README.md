@@ -44,7 +44,7 @@ from themed templates, mark them done, and watch a streak counter and a heatmap 
 | **Home-screen widgets** | Quote (small, medium), Mi Rutina summary (small, medium, large) and a single-habit widget whose habit is chosen in its configuration picker |
 | **Lock-screen widget** | Quote in the rectangular and inline accessory families |
 | **Deep links** | Tapping a reminder or a routine widget opens Mi Rutina; tapping the quote widget opens Home on that quote |
-| **Premium** | Lifts the three-habit free limit and removes ads. **Currently a mock**: StoreKit 2 is implemented but disabled by `PremiumConfig.usesRealBilling`, so the paywall shows a disabled "Próximamente" button |
+| **Premium** | Unlimited habits, no ads, per-habit widget, statistics and streak protector, sold through RevenueCat. **Currently off**: `PremiumConfig.paymentsEnabled` is `false`, so nothing is sold, habits are unlimited and the SDK is not configured |
 | **Ads** | Interstitial every third share plus one banner in a quote opened from Explorar; premium users see neither |
 | **Localization** | Spanish and English via String Catalogs, English for any other device language |
 | **Dark theme** | Always dark |
@@ -58,7 +58,7 @@ from themed templates, mark them done, and watch a streak counter and a heatmap 
 - **Architecture**: Clean Architecture + MVVM, manual DI (`AppDependencies`)
 - **Remote**: Firebase Realtime Database (firebase-ios-sdk 12.12.0) + Analytics + Crashlytics
 - **Local persistence**: SwiftData (iOS 17+), UserDefaults fallback for favorites on iOS 16
-- **Billing**: StoreKit 2 — written, currently switched off (see Features)
+- **Billing**: RevenueCat (`purchases-ios` 5.x, through its SPM mirror) with our own paywall — currently switched off (see Features). The public key goes in `RevenueCat.local.xcconfig`
 - **Widgets**: WidgetKit + AppIntents, data shared through an App Group
 - **Notifications**: UserNotifications (local only)
 - **Ads**: Google Mobile Ads 13.2.0
@@ -76,7 +76,7 @@ quoteAnime/
 ├── Data/
 │   ├── Remote/           # Quote, anime images and habit templates from RTDB + DTOs
 │   ├── Local/            # SwiftData DAOs, UserDefaults stores, preferences
-│   ├── Premium/          # StoreKit and mock entitlement sources
+│   ├── Premium/          # RevenueCat client and entitlement
 │   └── Repository/       # Concrete implementations of the domain protocols
 ├── Presentation/
 │   ├── Navigation/       # AppRouter (AppScreen + typed AppRoute path)
