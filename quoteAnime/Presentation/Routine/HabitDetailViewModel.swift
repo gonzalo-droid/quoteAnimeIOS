@@ -12,6 +12,8 @@ struct HabitDetailUiState {
     var isLoading: Bool = true
     /// Set once archiving or deleting completes, so the screen can pop itself.
     var shouldDismiss: Bool = false
+    /// Restoring was refused: the plan's limit of active habits is reached.
+    var isShowingLimitMessage: Bool = false
 }
 
 /// Mirrors Android's `HabitDetailViewModel`, including what happens after each action:
@@ -30,6 +32,8 @@ final class HabitDetailViewModel: ObservableObject {
     private let habitReminderScheduler: HabitReminderScheduling
     private let routineWidgetRefresher: RoutineWidgetRefreshing
     private let calculateStreak: CalculateStreakUseCase
+    private let premiumGate: PremiumGate
+    private var premiumChanges: AnyCancellable?
     private let calendar: Calendar
     /// Injected so the screen can be tested at a fixed date, the same reason Android's view
     /// model takes a `Clock`.
@@ -47,6 +51,7 @@ final class HabitDetailViewModel: ObservableObject {
         deleteHabitUseCase: DeleteHabitUseCase,
         habitReminderScheduler: HabitReminderScheduling,
         routineWidgetRefresher: RoutineWidgetRefreshing,
+        premiumGate: PremiumGate,
         today: Date = Date(),
         calendar: Calendar = .current,
         analytics: RoutineAnalytics = NoopRoutineAnalytics()
@@ -63,7 +68,14 @@ final class HabitDetailViewModel: ObservableObject {
         self.calendar = calendar
         self.today = today
         self.analytics = analytics
+        self.premiumGate = premiumGate
         self.uiState.visibleMonth = today
+        // The streak protector comes and goes with Premium.
+        premiumChanges = premiumGate.isPremiumPublisher
+            .removeDuplicates()
+            .dropFirst()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in Task { await self?.load() } }
     }
 
     var currentCalendar: Calendar { calendar }
@@ -130,6 +142,8 @@ final class HabitDetailViewModel: ObservableObject {
                 }
                 await load()
                 await routineWidgetRefresher.refresh()
+            } catch UnarchiveHabitError.habitLimitReached {
+                uiState.isShowingLimitMessage = true
             } catch {
                 print("[HabitDetailViewModel] unarchive error: \(error)")
             }
@@ -156,7 +170,9 @@ final class HabitDetailViewModel: ObservableObject {
             let dates = try await repository.fetchCompletions(habitId: habitId)
             uiState.habit = habit
             uiState.completions = Set(dates.map { calendar.startOfDay(for: $0) })
-            uiState.streak = calculateStreak.execute(dates: dates, today: today)
+            uiState.streak = calculateStreak.execute(
+                dates: dates, today: today, protectedGapsPerMonth: premiumGate.protectedGapsPerMonth
+            )
         } catch {
             print("[HabitDetailViewModel] load error: \(error)")
         }

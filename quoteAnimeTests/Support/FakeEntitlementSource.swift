@@ -3,8 +3,7 @@ import Combine
 @testable import quoteAnime
 
 /// Entitlement the test drives by hand. Exists so the gates, the habit limit and the paywall can
-/// be tested without linking StoreKit — which, in a unit test, can neither be signed into nor be
-/// handed a `Transaction`.
+/// be tested without a store.
 final class FakeEntitlementSource: PremiumEntitlementSource {
     private let subject: CurrentValueSubject<Bool, Never>
     private(set) var refreshCount = 0

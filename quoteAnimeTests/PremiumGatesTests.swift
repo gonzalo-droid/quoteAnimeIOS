@@ -2,9 +2,7 @@ import Foundation
 import Testing
 @testable import quoteAnime
 
-/// The three things premium actually buys. Their rules did not change when StoreKit landed —
-/// only where `isPremium` comes from — so what these pin is that each one still follows the
-/// entitlement, and that losing premium blocks rather than destroys.
+/// What premium buys follows the entitlement, and losing premium blocks rather than destroys.
 @Suite("Gates premium")
 struct PremiumGatesTests {
 
@@ -73,28 +71,7 @@ struct PremiumGatesTests {
         #expect(try await repository.countActiveHabits() == PremiumGate.freeHabitLimit + 1)
     }
 
-    // MARK: - 2. Premium templates
-
-    @Test("en gratuito sólo Pokémon y Black Clover están bloqueadas")
-    func lockedTemplatesForFreeUsers() {
-        let locked = DefaultHabitTemplates.all.filter { $0.isLocked(isPremium: false) }
-
-        #expect(Set(locked.map(\.id)) == ["theme_pokemon", "theme_black_clover"])
-    }
-
-    @Test("en premium no queda ninguna plantilla bloqueada")
-    func noLockedTemplatesForPremium() {
-        #expect(DefaultHabitTemplates.all.allSatisfy { !$0.isLocked(isPremium: true) })
-    }
-
-    @Test("las tres plantillas originales siguen siendo gratuitas")
-    func originalTemplatesStayFree() {
-        let free = DefaultHabitTemplates.all.filter { !$0.isLocked(isPremium: false) }
-
-        #expect(Set(free.map(\.id)) == ["theme_ninja", "theme_one_piece", "theme_saiyan"])
-    }
-
-    // MARK: - 3. Ads
+    // MARK: - 2. Ads
 
     @Test("en premium ninguna compartida muestra anuncio")
     func premiumNeverSeesAnInterstitial() {

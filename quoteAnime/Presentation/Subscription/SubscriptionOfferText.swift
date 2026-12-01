@@ -1,8 +1,7 @@
 import Foundation
 
 extension SubscriptionOffer {
-    /// "cada mes", "cada 3 meses". Android puts the store's raw ISO-8601 period on screen
-    /// (`"P1M"`); iOS spells it out and lets the catalog pick the singular or the plural.
+    /// "cada mes", "cada 3 meses". The catalog picks the singular or the plural.
     var periodDescription: String {
         switch periodUnit {
         case .day:   return String(localized: "cada \(periodValue) días")

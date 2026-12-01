@@ -1,0 +1,5 @@
+// Public RevenueCat SDK key of the iOS app, read through Info.plist (RevenueCatAPIKey).
+// Blank here on purpose: with no key the SDK is never configured and there are no plans.
+// Put the key in RevenueCat.local.xcconfig (git-ignored): REVENUECAT_API_KEY = <key>
+REVENUECAT_API_KEY =
+#include? "RevenueCat.local.xcconfig"

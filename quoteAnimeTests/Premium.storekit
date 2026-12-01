@@ -46,12 +46,12 @@
           },
           "localizations" : [
             {
-              "description" : "Hábitos ilimitados, sin anuncios y temas exclusivos.",
+              "description" : "Hábitos ilimitados, sin anuncios, estadísticas y más.",
               "displayName" : "QuoteAnime Premium",
               "locale" : "es_ES"
             },
             {
-              "description" : "Unlimited habits, no ads and exclusive themes.",
+              "description" : "Unlimited habits, no ads, statistics and more.",
               "displayName" : "QuoteAnime Premium",
               "locale" : "en_US"
             }
@@ -59,6 +59,35 @@
           "productID" : "premium_subscription",
           "recurringSubscriptionPeriod" : "P1M",
           "referenceName" : "Premium mensual",
+          "subscriptionGroupID" : "21000000",
+          "type" : "RecurringSubscription"
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "29.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "21000003",
+          "localizations" : [
+            {
+              "description" : "Hábitos ilimitados, sin anuncios, estadísticas y más.",
+              "displayName" : "QuoteAnime Premium",
+              "locale" : "es_ES"
+            },
+            {
+              "description" : "Unlimited habits, no ads, statistics and more.",
+              "displayName" : "QuoteAnime Premium",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "premium_subscription_annual",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "Premium anual",
           "subscriptionGroupID" : "21000000",
           "type" : "RecurringSubscription"
         }

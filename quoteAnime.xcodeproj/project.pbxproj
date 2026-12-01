@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		EA8F974D2F84DA3300A074F8 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = EA8F974C2F84DA3300A074F8 /* FirebaseAnalytics */; };
 		EA8F974F2F84DA3300A074F8 /* FirebaseAnalyticsCore in Frameworks */ = {isa = PBXBuildFile; productRef = EA8F974E2F84DA3300A074F8 /* FirebaseAnalyticsCore */; };
+		AAB200000000000000000003 /* RevenueCat in Frameworks */ = {isa = PBXBuildFile; productRef = AAB200000000000000000002 /* RevenueCat */; };
 		EA8F97512F84DA3300A074F8 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = EA8F97502F84DA3300A074F8 /* FirebaseCore */; };
 		EA8F97532F84DA3300A074F8 /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = EA8F97522F84DA3300A074F8 /* FirebaseCrashlytics */; };
 		EA8F97552F84DA3300A074F8 /* FirebaseDatabase in Frameworks */ = {isa = PBXBuildFile; productRef = EA8F97542F84DA3300A074F8 /* FirebaseDatabase */; };
@@ -59,6 +60,7 @@
 		EA8F97EC2F84DFBF00A074F8 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 		EA8F98062F84E11500A074F8 /* QuoteAnimeWidgetExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = QuoteAnimeWidgetExtension.entitlements; sourceTree = "<group>"; };
 		AAB100000000000000000001 /* quoteAnimeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = quoteAnimeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		AAB20000000000000000000A /* RevenueCat.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = RevenueCat.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -114,6 +116,7 @@
 				EA8F974D2F84DA3300A074F8 /* FirebaseAnalytics in Frameworks */,
 				EA8F97532F84DA3300A074F8 /* FirebaseCrashlytics in Frameworks */,
 				EA8F97512F84DA3300A074F8 /* FirebaseCore in Frameworks */,
+				AAB200000000000000000003 /* RevenueCat in Frameworks */,
 				EA8F974F2F84DA3300A074F8 /* FirebaseAnalyticsCore in Frameworks */,
 				EA8F975B2F84DA3300A074F8 /* FirebaseRemoteConfig in Frameworks */,
 			);
@@ -142,6 +145,7 @@
 			isa = PBXGroup;
 			children = (
 				EA8F98062F84E11500A074F8 /* QuoteAnimeWidgetExtension.entitlements */,
+				AAB20000000000000000000A /* RevenueCat.xcconfig */,
 				EA8F96C42F84D00300A074F8 /* quoteAnime */,
 				EA8F97EE2F84DFBF00A074F8 /* QuoteAnimeWidget */,
 				AAB100000000000000000002 /* quoteAnimeTests */,
@@ -200,6 +204,7 @@
 				EA8F97562F84DA3300A074F8 /* FirebaseMessaging */,
 				EA8F97582F84DA3300A074F8 /* FirebasePerformance */,
 				EA8F975A2F84DA3300A074F8 /* FirebaseRemoteConfig */,
+				AAB200000000000000000002 /* RevenueCat */,
 				EA8F975D2F84DA6F00A074F8 /* GoogleMobileAds */,
 			);
 			productName = quoteAnime;
@@ -286,6 +291,7 @@
 			packageReferences = (
 				EA8F974B2F84DA3300A074F8 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 				EA8F975C2F84DA6F00A074F8 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
+				AAB200000000000000000001 /* XCRemoteSwiftPackageReference "purchases-ios-spm" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = EA8F96C32F84D00300A074F8 /* Products */;
@@ -510,6 +516,7 @@
 		};
 		EA8F96CE2F84D00500A074F8 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = AAB20000000000000000000A /* RevenueCat.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -550,6 +557,7 @@
 		};
 		EA8F96CF2F84D00500A074F8 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = AAB20000000000000000000A /* RevenueCat.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -764,6 +772,14 @@
 				minimumVersion = 13.2.0;
 			};
 		};
+		AAB200000000000000000001 /* XCRemoteSwiftPackageReference "purchases-ios-spm" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/RevenueCat/purchases-ios-spm";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 5.106.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -811,6 +827,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = EA8F975C2F84DA6F00A074F8 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
 			productName = GoogleMobileAds;
+		};
+		AAB200000000000000000002 /* RevenueCat */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AAB200000000000000000001 /* XCRemoteSwiftPackageReference "purchases-ios-spm" */;
+			productName = RevenueCat;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

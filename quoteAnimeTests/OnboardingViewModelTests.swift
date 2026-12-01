@@ -109,12 +109,9 @@ struct OnboardingViewModelTests {
         #expect(viewModel.selectedTemplateId == nil)
     }
 
-    @Test("la lista de hábitos del onboarding no ofrece plantillas premium")
-    func onboardingTemplatesAreFreeOnly() {
-        let viewModel = OnboardingViewModel()
-
-        #expect(!viewModel.habitTemplates.isEmpty)
-        #expect(viewModel.habitTemplates.allSatisfy { !$0.isPremiumOnly })
+    @Test("el onboarding ofrece todos los temas")
+    func onboardingOffersEveryTheme() {
+        #expect(OnboardingViewModel().habitTemplates == DefaultHabitTemplates.all)
     }
 
     // MARK: - iOS 16: no habit creation available
@@ -140,14 +137,14 @@ struct OnboardingViewModelTests {
 
     // MARK: - Remote templates (492f80f)
 
-    @Test("el onboarding muestra las locales al instante y las remotas al llegar, sin las premium")
+    @Test("el onboarding muestra las locales al instante y las remotas al llegar")
     func loadsRemoteTemplates() async {
         let remote = FakeHabitTemplateRemoteSource([
             HabitTemplateDTO(id: "remote_read", title: "template_read", iconKey: "book", order: 1),
-            HabitTemplateDTO(id: "remote_pokemon", title: "template_theme_pokemon", iconKey: "emoji_events", order: 2, isPremiumOnly: true),
+            HabitTemplateDTO(id: "remote_pokemon", title: "template_theme_pokemon", iconKey: "emoji_events", order: 2),
         ])
         let viewModel = OnboardingViewModel()
-        #expect(viewModel.habitTemplates.map(\.id) == ["theme_ninja", "theme_one_piece", "theme_saiyan"])
+        #expect(viewModel.habitTemplates.map(\.id) == DefaultHabitTemplates.all.map(\.id))
 
         viewModel.setup(
             setOnboardingCompleted: SetOnboardingCompletedUseCase(repository: FakeUserPreferencesRepository()),
@@ -157,7 +154,7 @@ struct OnboardingViewModelTests {
         )
         await viewModel.loadTemplates()
 
-        #expect(viewModel.habitTemplates.map(\.id) == ["remote_read"])
+        #expect(viewModel.habitTemplates.map(\.id) == ["remote_read", "remote_pokemon"])
     }
 
     @Test("una elección que ya no está entre las remotas se limpia")
@@ -193,6 +190,6 @@ struct OnboardingViewModelTests {
         await viewModel.loadTemplates()
 
         #expect(viewModel.selectedTemplateId == "theme_ninja")
-        #expect(viewModel.habitTemplates.count == 3)
+        #expect(viewModel.habitTemplates.count == 5)
     }
 }

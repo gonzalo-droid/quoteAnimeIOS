@@ -2,15 +2,11 @@
 import Foundation
 import Combine
 
-/// The pre-billing mock, kept alive for QA and compiled **only into DEBUG builds** — a release
-/// binary has exactly one possible answer to "is this user premium": StoreKit's.
+/// QA override compiled **only into DEBUG builds**: a release binary has exactly one possible
+/// answer to "is this user premium", RevenueCat's.
 ///
-/// It wraps the real source instead of replacing it: with no override set, everything behaves
-/// exactly as it will in production. An override pins the answer until it is cleared, and a real
-/// purchase clears it, so a tester who forced premium off and then bought something still sees
-/// the purchase. Android's equivalent button does *not* do this — it writes `false` and the next
-/// Play sync silently writes `true` back, which makes the affordance lie (reported as Android
-/// debt).
+/// With no override set everything behaves as in production. An override pins the answer until it
+/// is cleared, and a real purchase clears it.
 final class DebugPremiumOverrideSource: PremiumEntitlementSource {
     /// The pre-billing flag's own key, reused on purpose so QA state set by the old mock still
     /// means something. Presence, not the value, is what marks an override as set.
@@ -74,13 +70,7 @@ final class DebugPremiumOverrideSource: PremiumEntitlementSource {
     }
 }
 
-/// In a DEBUG build with real billing the "(solo pruebas)" buttons drive this override — always
-/// available, since a DEBUG build never reaches a customer.
 extension DebugPremiumOverrideSource: TestPremiumControlling {
-    var isTestPremiumAvailable: Bool { true }
-
-    var isTestPremiumAvailablePublisher: AnyPublisher<Bool, Never> { Just(true).eraseToAnyPublisher() }
-
     func setTestPremium(_ enabled: Bool) {
         setOverride(enabled)
     }

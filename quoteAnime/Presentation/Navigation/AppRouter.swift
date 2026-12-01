@@ -15,6 +15,7 @@ enum AppRoute: Hashable {
     case routine
     case habitDetail(habitId: String)
     case habitEditor(habitId: String?)
+    case stats
     case paywall
 }
 

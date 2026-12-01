@@ -3,8 +3,7 @@ import Testing
 @testable import quoteAnime
 
 /// What the paywall prints for a plan. Nothing here is hardcoded in the app — the price arrives
-/// already formatted by the store — so what is worth pinning is the period wording (Android shows
-/// the raw `"P1M"`) and the free-trial line.
+/// already formatted by the store — so what is worth pinning is the period wording and the free-trial line.
 @Suite("Ofertas de suscripción")
 struct SubscriptionOfferTests {
 
@@ -93,6 +92,6 @@ struct SubscriptionOfferTests {
         ]
     )
     func trialDaysFromPeriod(unit: SubscriptionOffer.PeriodUnit, value: Int, expected: Int) {
-        #expect(PremiumOfferMapper.trialDays(unit: unit, value: value) == expected)
+        #expect(unit.days * value == expected)
     }
 }

@@ -73,6 +73,8 @@ struct SelectHabitIntent: WidgetConfigurationIntent {
 @available(iOS 17.0, *)
 struct HabitWidgetEntry: TimelineEntry {
     enum Content {
+        /// The per-habit widget is Premium and this user has neither Premium nor one from before.
+        case locked
         /// No habit picked yet (nothing in the snapshot when the widget was added).
         case unconfigured
         /// A habit was picked and has since been deleted — Android's `habit_widget_deleted`.
@@ -135,6 +137,9 @@ struct HabitWidgetProvider: AppIntentTimelineProvider {
     }
 
     private func entry(for configuration: SelectHabitIntent) -> HabitWidgetEntry {
+        if UserDefaults(suiteName: kAppGroupSuite)?.bool(forKey: WidgetSharedKey.habitWidgetLocked) == true {
+            return HabitWidgetEntry(date: .now, content: .locked)
+        }
         guard let habitId = configuration.habitId, !habitId.isEmpty else {
             return HabitWidgetEntry(date: .now, content: .unconfigured)
         }
@@ -208,6 +213,20 @@ struct HabitWidgetEntryView: View {
     var body: some View {
         Group {
             switch entry.content {
+            case .locked:
+                VStack(spacing: 6) {
+                    Image(systemName: "lock.fill")
+                        .font(.title3)
+                        .foregroundColor(.wAccentPurple)
+                        .accessibilityHidden(true)
+                    Text("El widget por hábito es parte de Premium. Abre AnimeQuotes › Ajustes para obtenerlo.")
+                        .font(.caption)
+                        .foregroundColor(.wTextSecond)
+                        .multilineTextAlignment(.center)
+                        .minimumScaleFactor(0.8)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .padding(14)
             case .unconfigured:
                 message("Mantén pulsado el widget para elegir un hábito.")
             case .missing:
@@ -340,4 +359,11 @@ struct HabitWidget: Widget {
     HabitWidget()
 } timeline: {
     HabitWidgetEntry(date: .now, content: .missing)
+}
+
+@available(iOS 17.0, *)
+#Preview("Con candado", as: .systemSmall) {
+    HabitWidget()
+} timeline: {
+    HabitWidgetEntry(date: .now, content: .locked)
 }

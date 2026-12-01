@@ -157,12 +157,12 @@ final class HabitEditorViewModel: ObservableObject {
         }
     }
 
-    /// A new habit starts from the first suggestion the user can use (`64f9b8b`: the suggestions
-    /// are all themed, so there is no blank default any more). Never while editing, never once a
-    /// suggestion was applied, and never a locked one — same guards as Android's `LaunchedEffect`.
-    func applyDefaultTemplate(from templates: [HabitTemplate], isPremium: Bool) {
+    /// A new habit starts from the first suggestion (`64f9b8b`: the suggestions are all themed,
+    /// so there is no blank default any more). Never while editing, never once a suggestion was
+    /// applied — same guards as Android's `LaunchedEffect`.
+    func applyDefaultTemplate(from templates: [HabitTemplate]) {
         guard !uiState.isEditing, uiState.templateId == nil,
-              let first = templates.first(where: { !$0.isLocked(isPremium: isPremium) })
+              let first = templates.first
         else { return }
         onTemplateSelected(first)
     }
@@ -172,14 +172,13 @@ final class HabitEditorViewModel: ObservableObject {
     /// the automatic default — is never swapped for another, same as Android's `templateId == null`
     /// guard; if the remote list doesn't contain it, the form keeps its values and no chip is
     /// marked. Editing an existing habit shows no chips, so it doesn't ask the network at all.
-    /// `isPremium` is read after the fetch, not before it.
-    func loadTemplates(isPremium: () -> Bool) async {
+    func loadTemplates() async {
         guard !uiState.isEditing else { return }
         let loaded = await getHabitTemplates.execute()
         if loaded != templates {
             templates = loaded
         }
-        applyDefaultTemplate(from: templates, isPremium: isPremium())
+        applyDefaultTemplate(from: templates)
     }
 
     /// Keeps the pair consistent while editing: moving the start past the end drags the end

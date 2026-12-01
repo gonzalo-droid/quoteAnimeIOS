@@ -114,6 +114,22 @@
         }
       }
     },
+    "El widget por hábito es parte de Premium. Abre AnimeQuotes › Ajustes para obtenerlo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The per-habit widget is part of Premium. Open AnimeQuotes › Settings to get it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El widget por hábito es parte de Premium. Abre AnimeQuotes › Ajustes para obtenerlo."
+          }
+        }
+      }
+    },
     "Elige un hábito": {
       "localizations": {
         "en": {

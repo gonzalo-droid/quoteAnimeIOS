@@ -2,19 +2,17 @@ import Foundation
 import Combine
 
 /// Single place plan-based limits live, and the only type the rest of the app talks to about
-/// premium. Where `isPremium` comes from is behind `PremiumEntitlementSource`, chosen once by
-/// `PremiumConfig.usesRealBilling`: the local mock (`MockPremiumEntitlementSource`) while it is
-/// `false`, StoreKit — wrapped by a QA override in DEBUG builds — once it is `true`.
+/// premium. Where `isPremium` comes from is behind `PremiumEntitlementSource`: RevenueCat, wrapped
+/// by a QA override in DEBUG builds.
 ///
-/// `isPremium` still *proxies* straight to the source rather than caching a copy — there is no
-/// in-memory state to go stale across the app's several independent view models, so it is safe to
-/// hold multiple instances (or use `.shared` from non-DI contexts like `ShareInterstitialManager`)
-/// without them ever disagreeing. What `ObservableObject` adds is only the redraw: a SwiftUI view
-/// that reads `isPremium` in its body and holds the gate as `@ObservedObject` re-renders the
-/// moment StoreKit changes its mind, which a plain `UserDefaults` read never did.
+/// `isPremium` proxies straight to the source rather than caching a copy, so there is no in-memory
+/// state to go stale across the app's view models. What `ObservableObject` adds is the redraw: a
+/// view that holds the gate as `@ObservedObject` re-renders when the entitlement changes.
 final class PremiumGate: ObservableObject {
     static let shared = PremiumServices.live.gate
     static let freeHabitLimit = 3
+    /// Missed days per calendar month and habit the streak protector forgives.
+    static let protectedGapsPerMonth = 2
 
     /// Exposed for the paywall's DEBUG path only: a real purchase clears the QA override on
     /// *this* source (`DebugPremiumOverrideSource`).
@@ -40,17 +38,15 @@ final class PremiumGate: ObservableObject {
     var isPremiumPublisher: AnyPublisher<Bool, Never> { source.isPremiumPublisher }
 
     var maxActiveHabits: Int {
-        unlocksPremiumFeatures ? Int.max : Self.freeHabitLimit
+        isPremium || !paymentsEnabled ? Int.max : Self.freeHabitLimit
     }
 
-    /// What the plan limits check (habit cap, padlocked suggestions) — never the ads, which read
-    /// `isPremium`.
-    var unlocksPremiumFeatures: Bool {
-        isPremium || !paymentsEnabled
-    }
+    /// Statistics and the streak protector stay hidden while nothing is for sale.
+    var hasPremiumFeatures: Bool { isPremium && paymentsEnabled }
 
-    /// Called at launch and on every return to the foreground. With real billing it re-reads
-    /// StoreKit; with the mock it only finishes working out whether this is a TestFlight build.
+    var protectedGapsPerMonth: Int { hasPremiumFeatures ? Self.protectedGapsPerMonth : 0 }
+
+    /// Called at launch and on every return to the foreground.
     func refresh() async {
         await source.refresh()
     }

@@ -157,8 +157,16 @@ struct MainContainerView: View {
                     deleteHabitUseCase: deleteHabit,
                     habitReminderScheduler: deps.habitReminderScheduler,
                     routineWidgetRefresher: deps.routineWidgetRefresher,
+                    premiumGate: deps.premiumGate,
                     analytics: deps.routineAnalytics
                 )
+            } else {
+                unavailableView(message: "Mi Rutina requiere iOS 17 o superior")
+            }
+
+        case .stats:
+            if let getRoutineStats = deps.getRoutineStatsUseCase {
+                StatsView(getRoutineStats: getRoutineStats)
             } else {
                 unavailableView(message: "Mi Rutina requiere iOS 17 o superior")
             }
@@ -174,7 +182,6 @@ struct MainContainerView: View {
                     habitRepository: habitRepository,
                     habitReminderScheduler: deps.habitReminderScheduler,
                     routineWidgetRefresher: deps.routineWidgetRefresher,
-                    premiumGate: deps.premiumGate,
                     analytics: deps.routineAnalytics,
                     getHabitTemplates: deps.getHabitTemplatesUseCase
                 )
@@ -186,7 +193,6 @@ struct MainContainerView: View {
             PaywallView(
                 premiumGate: deps.premium.gate,
                 store: deps.premium.store,
-                purchaseAvailability: deps.premium.purchaseAvailability,
                 testControls: deps.premium.testControls
             )
         }

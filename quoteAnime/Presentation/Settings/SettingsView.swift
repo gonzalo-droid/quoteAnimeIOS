@@ -6,7 +6,7 @@ struct SettingsView: View {
     @State private var showPrivacyPolicy = false
     @State private var showTerms = false
 
-    /// Observed, not just held: with StoreKit behind it the answer can change while this
+    /// Observed, not just held: the answer can change while this
     /// screen is open (a purchase, a cancellation made in Ajustes).
     @ObservedObject var premiumGate: PremiumGate
     /// Shows "Opciones de privacidad de anuncios" when Google's consent rules require it.

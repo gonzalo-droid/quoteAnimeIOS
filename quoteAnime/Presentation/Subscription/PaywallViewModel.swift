@@ -1,21 +1,19 @@
 import SwiftUI
 import Combine
 
-/// What the paywall says to the user after an attempt. Mirrors Android's `PaywallMessage`, plus
-/// the two restore outcomes (Android has no restore action) and `unverified` (Android never
-/// verifies anything, so it has nothing to report).
+/// What the paywall says to the user after an attempt. Mirrors Android's `PaywallMessage`.
 ///
 /// The store's own error text never reaches the UI: it is English, internal and written for
 /// developers — same call Android makes with Play's `debugMessage`.
 enum PaywallMessage: Equatable {
     case purchasePending
     case purchaseCancelled
-    case purchaseUnverified
     case network
     case storeUnavailable
     case purchaseFailed
     case restored
     case nothingToRestore
+    case restoreFailed
 
     var text: String {
         switch self {
@@ -23,8 +21,6 @@ enum PaywallMessage: Equatable {
             return String(localized: "Tu compra está pendiente — vamos a desbloquear premium apenas se complete.")
         case .purchaseCancelled:
             return String(localized: "Compra cancelada.")
-        case .purchaseUnverified:
-            return String(localized: "No pudimos verificar la compra con la App Store.")
         case .network:
             return String(localized: "Sin conexión. Revisa tu red e intenta de nuevo.")
         case .storeUnavailable:
@@ -35,6 +31,8 @@ enum PaywallMessage: Equatable {
             return String(localized: "Listo, restauramos tu suscripción.")
         case .nothingToRestore:
             return String(localized: "No encontramos compras para restaurar.")
+        case .restoreFailed:
+            return String(localized: "No pudimos restaurar tus compras. Inténtalo más tarde.")
         }
     }
 
@@ -42,14 +40,12 @@ enum PaywallMessage: Equatable {
         switch reason {
         case .network:          return .network
         case .storeUnavailable: return .storeUnavailable
-        case .unverified:       return .purchaseUnverified
         case .unknown:          return .purchaseFailed
         }
     }
 }
 
 struct PaywallUiState {
-    var purchaseAvailability: PremiumPurchaseAvailability = .store
     var isPremium: Bool = false
     var isLoadingOffers: Bool = true
     var offers: [SubscriptionOffer] = []
@@ -57,28 +53,17 @@ struct PaywallUiState {
     var isPurchasing: Bool = false
     var isRestoring: Bool = false
     var message: PaywallMessage?
-    /// The "(solo pruebas)" switch: DEBUG and TestFlight builds only, never the App Store.
+    /// The "(solo pruebas)" switch: DEBUG builds only.
     var canUseTestPremium: Bool = false
 
-    /// Premium is not on sale yet (`PremiumConfig.usesRealBilling == false`): the benefits are
-    /// shown and the button says "Próximamente", disabled.
-    var isComingSoon: Bool { purchaseAvailability == .comingSoon }
-
     /// The elegant empty state Android has: plans were asked for and none came back.
-    var offersUnavailable: Bool { !isComingSoon && !isLoadingOffers && offers.isEmpty }
+    var offersUnavailable: Bool { !isLoadingOffers && offers.isEmpty }
 
     var selectedOffer: SubscriptionOffer? {
         offers.first { $0.id == selectedOfferId } ?? offers.first
     }
 
-    var canSubscribe: Bool { !isComingSoon && selectedOffer != nil && !isPurchasing && !isRestoring }
-
-    /// Nothing was ever sold, so there is nothing to restore.
-    var showsRestore: Bool { !isComingSoon }
-
-    /// Nothing was ever sold, so there is no subscription to manage — a test-premium user sees
-    /// "ya eres premium" and the switch to turn it off instead.
-    var showsManageSubscription: Bool { !isComingSoon }
+    var canSubscribe: Bool { selectedOffer != nil && !isPurchasing && !isRestoring }
 }
 
 @MainActor
@@ -96,45 +81,31 @@ final class PaywallViewModel: ObservableObject {
     init(
         premiumGate: PremiumGate,
         store: PremiumStore,
-        purchaseAvailability: PremiumPurchaseAvailability = .store,
         testControls: TestPremiumControlling? = nil
     ) {
         self.premiumGate = premiumGate
         self.store = store
         self.testControls = testControls
-        uiState.purchaseAvailability = purchaseAvailability
-        uiState.isLoadingOffers = purchaseAvailability == .store
         uiState.isPremium = premiumGate.isPremium
-        uiState.canUseTestPremium = testControls?.isTestPremiumAvailable ?? false
+        uiState.canUseTestPremium = testControls != nil
         // The entitlement can change while this screen is open — the purchase itself, obviously,
-        // but also a cancellation made in Settings and picked up by `Transaction.updates`.
+        // but also a cancellation made in Settings and picked up by RevenueCat.
         premiumGate.isPremiumPublisher
             .receive(on: RunLoop.main)
             .sink { [weak self] isPremium in
                 self?.uiState.isPremium = isPremium
             }
             .store(in: &cancellables)
-        // A release build starts out assuming "App Store" and may learn it is TestFlight a
-        // moment later, once `AppTransaction` answers.
-        testControls?.isTestPremiumAvailablePublisher
-            .receive(on: RunLoop.main)
-            .sink { [weak self] isAvailable in
-                self?.uiState.canUseTestPremium = isAvailable
-            }
-            .store(in: &cancellables)
     }
 
     func onAppear() {
         uiState.isPremium = premiumGate.isPremium
-        // "Próximamente" never asks the store for plans: with real billing off the app does not
-        // talk to the App Store at all.
-        guard !uiState.isComingSoon, !didLoadOffers else { return }
+        guard !didLoadOffers else { return }
         didLoadOffers = true
         Task { await loadOffers() }
     }
 
     func loadOffers() async {
-        guard !uiState.isComingSoon else { return }
         uiState.isLoadingOffers = true
         let offers = await store.loadOffers()
         uiState.offers = offers
@@ -173,7 +144,7 @@ final class PaywallViewModel: ObservableObject {
     }
 
     func restorePurchases() async {
-        guard uiState.showsRestore, !uiState.isRestoring else { return }
+        guard !uiState.isRestoring, !uiState.isPurchasing else { return }
         uiState.isRestoring = true
         let outcome = await store.restore()
         uiState.isRestoring = false
@@ -184,13 +155,16 @@ final class PaywallViewModel: ObservableObject {
             uiState.isPremium = premiumGate.isPremium
         case .nothingToRestore:
             uiState.message = .nothingToRestore
-        case .failed(let reason):
-            uiState.message = .forError(reason)
+        case .cancelled:
+            uiState.message = nil
+        case .failed(.network):
+            uiState.message = .network
+        case .failed:
+            uiState.message = .restoreFailed
         }
     }
 
     func onManageSubscriptionTapped() {
-        guard uiState.showsManageSubscription else { return }
         isShowingCancelSheet = true
     }
 
@@ -209,10 +183,9 @@ final class PaywallViewModel: ObservableObject {
 
     // MARK: - Test premium
 
-    /// The "(solo pruebas)" buttons. Does nothing in an App Store build, where the switch is
-    /// neither shown nor honoured.
+    /// The "(solo pruebas)" buttons, which only exist in DEBUG builds.
     func setTestPremium(_ enabled: Bool) {
-        guard uiState.canUseTestPremium, let testControls else { return }
+        guard let testControls else { return }
         testControls.setTestPremium(enabled)
         uiState.isPremium = premiumGate.isPremium
     }

@@ -25,7 +25,7 @@ struct HabitTemplateRemoteTests {
 
         #expect(dto == HabitTemplateDTO(
             id: "theme_bleach", title: "template_theme_ninja", iconKey: "dumbbell",
-            order: 7, themeColorIndex: 3, themeKey: "ninja", isPremiumOnly: true
+            order: 7, themeColorIndex: 3, themeKey: "ninja"
         ))
     }
 
@@ -39,7 +39,6 @@ struct HabitTemplateRemoteTests {
         #expect(dto.order == 0)
         #expect(dto.themeColorIndex == nil)
         #expect(dto.themeKey == nil)
-        #expect(dto.isPremiumOnly == false)
     }
 
     @Test("sin título o sin ícono la plantilla se descarta", arguments: [
@@ -67,10 +66,10 @@ struct HabitTemplateRemoteTests {
         #expect(dto.themeColorIndex == nil)
     }
 
-    @Test("isPremiumOnly de tipo inválido descarta la plantilla: nunca regala un tema premium")
-    func invalidPremiumFlagDrops() {
-        let value: [String: Any] = ["title": "template_theme_pokemon", "iconKey": "emoji_events", "isPremiumOnly": "yes"]
-        #expect(HabitTemplateDTO(key: "x", value: value) == nil)
+    @Test("ningún tema se vende, diga lo que diga la lista remota", arguments: [true, false, "yes"] as [any Sendable])
+    func premiumFlagIsIgnored(flag: any Sendable) {
+        let value: [String: Any] = ["title": "template_theme_pokemon", "iconKey": "emoji_events", "isPremiumOnly": flag]
+        #expect(HabitTemplateDTO(key: "x", value: value) == HabitTemplateDTO(id: "x", title: "template_theme_pokemon", iconKey: "emoji_events"))
     }
 
     @Test("el nodo llega como diccionario, como arreglo con huecos, o no llega")

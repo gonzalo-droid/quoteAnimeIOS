@@ -11,11 +11,13 @@ struct HabitDetailViewModelTests {
     private func makeSUT(
         habit: Habit? = nil,
         completions: [Date] = [],
-        widgetRefresher: FakeRoutineWidgetRefresher = FakeRoutineWidgetRefresher()
+        widgetRefresher: FakeRoutineWidgetRefresher = FakeRoutineWidgetRefresher(),
+        premiumGate: PremiumGate = .fake(),
+        others: [Habit] = []
     ) -> (HabitDetailViewModel, FakeHabitRepository) {
         let habit = habit ?? HabitFixture.make(id: "meditar")
         let repository = FakeHabitRepository(calendar: TestCalendar.fixed)
-        repository.seed(habits: [habit])
+        repository.seed(habits: [habit] + others)
         if !completions.isEmpty {
             repository.seedCompletions(habitId: habit.id, dates: completions)
         }
@@ -26,10 +28,11 @@ struct HabitDetailViewModelTests {
                 repository: repository, calendar: TestCalendar.fixed
             ),
             archiveHabitUseCase: ArchiveHabitUseCase(repository: repository),
-            unarchiveHabitUseCase: UnarchiveHabitUseCase(repository: repository),
+            unarchiveHabitUseCase: UnarchiveHabitUseCase(repository: repository, premiumGate: premiumGate),
             deleteHabitUseCase: DeleteHabitUseCase(repository: repository),
             habitReminderScheduler: FakeHabitReminderScheduler(),
             routineWidgetRefresher: widgetRefresher,
+            premiumGate: premiumGate,
             today: TestCalendar.today,
             calendar: TestCalendar.fixed
         )
@@ -315,5 +318,39 @@ struct HabitDetailViewModelTests {
 
             #expect(refresher.refreshCount > before, "\(action) no refrescó los widgets")
         }
+    }
+
+    // MARK: - Premium
+
+    @Test("restaurar por encima del límite se rechaza con un aviso y no restaura nada")
+    func unarchiveAboveTheLimit() async {
+        let (viewModel, repository) = makeSUT(
+            habit: HabitFixture.make(id: "meditar", isArchived: true),
+            others: HabitFixture.makeMany(PremiumGate.freeHabitLimit)
+        )
+        viewModel.onAppear()
+        await settle()
+
+        viewModel.onUnarchive()
+        await settle()
+
+        #expect(viewModel.uiState.isShowingLimitMessage)
+        #expect(repository.archivedIds == ["meditar"])
+    }
+
+    @Test("el protector de racha aparece y desaparece con Premium")
+    func protectorFollowsPremium() async throws {
+        let source = FakeEntitlementSource(isPremium: true)
+        let (viewModel, _) = makeSUT(
+            completions: [TestCalendar.day(0), TestCalendar.day(-2)],
+            premiumGate: PremiumGate(source: source)
+        )
+        viewModel.onAppear()
+        await settle()
+        #expect(viewModel.uiState.streak.current == 2)
+
+        source.set(false)
+        try await Task.sleep(nanoseconds: 100_000_000)
+        #expect(viewModel.uiState.streak.current == 1)
     }
 }

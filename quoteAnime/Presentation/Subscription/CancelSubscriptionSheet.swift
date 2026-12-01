@@ -32,8 +32,8 @@ struct CancelSubscriptionSheet: View {
                     text: Text("Los anuncios vuelven al compartir frases.")
                 )
                 lossRow(
-                    icon: "sparkles",
-                    text: Text("Pokémon, Black Clover y los demás se bloquean otra vez.")
+                    icon: "square.grid.2x2.fill",
+                    text: Text("Pierdes el widget por hábito, las estadísticas y el protector de racha.")
                 )
             }
             .padding(.top, 24)
@@ -91,7 +91,7 @@ struct CancelSubscriptionSheet: View {
                 .strikethrough()
                 .foregroundColor(.textSecondary)
                 .multilineTextAlignment(.leading)
-                // Inside an HStack a Text gets one line and truncates; the themes row is long
+                // Inside an HStack a Text gets one line and truncates; the widgets row is long
                 // enough in both languages to need two.
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)

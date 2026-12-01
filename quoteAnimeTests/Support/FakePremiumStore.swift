@@ -1,7 +1,7 @@
 import Foundation
 @testable import quoteAnime
 
-/// The purchasing side of premium, driven by the test. Mirrors what StoreKit would do on the way
+/// The purchasing side of premium, driven by the test. Mirrors what RevenueCat would do on the way
 /// back: a successful purchase or restore flips the entitlement source it was given.
 final class FakePremiumStore: PremiumStore {
     var offers: [SubscriptionOffer] = []
@@ -12,8 +12,7 @@ final class FakePremiumStore: PremiumStore {
     private(set) var loadOffersCount = 0
     private(set) var restoreCount = 0
 
-    /// Flipped on a successful purchase or restore, the way `Transaction.currentEntitlements`
-    /// would answer differently afterwards.
+    /// Flipped on a successful purchase or restore, as the store would answer afterwards.
     var entitlementSource: FakeEntitlementSource?
 
     func loadOffers() async -> [SubscriptionOffer] {
@@ -36,8 +35,7 @@ final class FakePremiumStore: PremiumStore {
 
 enum SubscriptionOfferFixture {
     static func make(
-        id: String = PremiumProducts.subscriptionId,
-        displayName: String = "Premium",
+        id: String = "$rc_monthly",
         formattedPrice: String = "4,99 €",
         periodUnit: SubscriptionOffer.PeriodUnit = .month,
         periodValue: Int = 1,
@@ -45,7 +43,6 @@ enum SubscriptionOfferFixture {
     ) -> SubscriptionOffer {
         SubscriptionOffer(
             id: id,
-            displayName: displayName,
             formattedPrice: formattedPrice,
             periodUnit: periodUnit,
             periodValue: periodValue,

@@ -93,6 +93,62 @@
         }
       }
     },
+    "%lld de %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld de %2$lld"
+          }
+        }
+      }
+    },
+    "%lld días" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld día"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld días"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld días completados" : {
       "comment" : "VoiceOver value of the habit activity map: completed days in the weeks it shows",
       "localizations" : {
@@ -214,6 +270,86 @@
         }
       }
     },
+    "%lld puntos menos que el período anterior" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Down %lld point from the previous period"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Down %lld points from the previous period"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld punto menos que el período anterior"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld puntos menos que el período anterior"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld puntos más que el período anterior" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Up %lld point from the previous period"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Up %lld points from the previous period"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld punto más que el período anterior"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld puntos más que el período anterior"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Abre la app para seguir recibiendo frases de anime." : {
       "localizations" : {
         "en" : {
@@ -243,22 +379,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre los Ajustes del iPhone para cambiar el idioma de la app"
-          }
-        }
-      }
-    },
-    "Accede a colecciones temáticas exclusivas, como Pokémon y Black Clover." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unlock exclusive theme collections, like Pokémon and Black Clover."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Accede a colecciones temáticas exclusivas, como Pokémon y Black Clover."
           }
         }
       }
@@ -710,6 +830,22 @@
         }
       }
     },
+    "Año" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Year"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Año"
+          }
+        }
+      }
+    },
     "Beber agua" : {
       "comment" : "VoiceOver name of a habit icon in the icon picker",
       "localizations" : {
@@ -1141,22 +1277,6 @@
         }
       }
     },
-    "Comparte tus frases favoritas sin interrupciones publicitarias." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Share your favorite quotes with no ad interruptions."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comparte tus frases favoritas sin interrupciones publicitarias."
-          }
-        }
-      }
-    },
     "Compartir" : {
       "localizations" : {
         "en" : {
@@ -1547,6 +1667,22 @@
         }
       }
     },
+    "Cumplimiento" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completion"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cumplimiento"
+          }
+        }
+      }
+    },
     "Cómo agregar el widget" : {
       "localizations" : {
         "en" : {
@@ -1908,6 +2044,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Día seleccionado"
+          }
+        }
+      }
+    },
+    "Días cumplidos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Days completed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Días cumplidos"
           }
         }
       }
@@ -2304,19 +2456,18 @@
         }
       }
     },
-    "Estamos preparando las suscripciones premium." : {
-      "comment" : "Paywall caption under the disabled 'Coming soon' button",
+    "Estadísticas" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We're getting premium subscriptions ready."
+            "value" : "Statistics"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estamos preparando las suscripciones premium."
+            "value" : "Estadísticas"
           }
         }
       }
@@ -2993,6 +3144,22 @@
         }
       }
     },
+    "Igual que el período anterior" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same as the previous period"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Igual que el período anterior"
+          }
+        }
+      }
+    },
     "Información" : {
       "localizations" : {
         "en" : {
@@ -3392,6 +3559,22 @@
         }
       }
     },
+    "Llegaste al límite de hábitos activos de tu plan. Archiva uno para restaurar este." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your plan's limit of active habits is reached. Archive one to restore this one."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Llegaste al límite de hábitos activos de tu plan. Archiva uno para restaurar este."
+          }
+        }
+      }
+    },
     "Los anuncios vuelven al compartir frases." : {
       "localizations" : {
         "en" : {
@@ -3679,6 +3862,22 @@
         }
       }
     },
+    "Mes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Month"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mes"
+          }
+        }
+      }
+    },
     "Mes anterior" : {
       "localizations" : {
         "en" : {
@@ -3926,18 +4125,18 @@
         }
       }
     },
-    "No pudimos verificar la compra con la App Store." : {
+    "No pudimos restaurar tus compras. Inténtalo más tarde." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We couldn't verify the purchase with the App Store."
+            "value" : "We couldn't restore your purchases. Please try again later."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No pudimos verificar la compra con la App Store."
+            "value" : "No pudimos restaurar tus compras. Inténtalo más tarde."
           }
         }
       }
@@ -4246,6 +4445,22 @@
         }
       }
     },
+    "Perdona hasta 2 días sueltos al mes en cada hábito." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forgives up to 2 single missed days a month for each habit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perdona hasta 2 días sueltos al mes en cada hábito."
+          }
+        }
+      }
+    },
     "Permiso de notificaciones" : {
       "localizations" : {
         "en" : {
@@ -4258,6 +4473,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Permiso de notificaciones"
+          }
+        }
+      }
+    },
+    "Período" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Period"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Período"
+          }
+        }
+      }
+    },
+    "Pierdes el widget por hábito, las estadísticas y el protector de racha." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You lose the per-habit widget, statistics and the streak protector."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pierdes el widget por hábito, las estadísticas y el protector de racha."
           }
         }
       }
@@ -4330,22 +4577,6 @@
         }
       }
     },
-    "Pokémon, Black Clover y los demás se bloquean otra vez." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pokémon, Black Clover and the rest get locked again."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pokémon, Black Clover y los demás se bloquean otra vez."
-          }
-        }
-      }
-    },
     "Política de privacidad" : {
       "localizations" : {
         "en" : {
@@ -4358,6 +4589,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Política de privacidad"
+          }
+        }
+      }
+    },
+    "Pon en tu pantalla de inicio el mapa de cada hábito." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Put each habit's map on your home screen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pon en tu pantalla de inicio el mapa de cada hábito."
           }
         }
       }
@@ -4445,19 +4692,18 @@
         }
       }
     },
-    "Próximamente" : {
-      "comment" : "Paywall main button, disabled, while premium is not on sale yet (PremiumConfig.usesRealBilling == false)",
+    "Protector de racha" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coming soon"
+            "value" : "Streak protector"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Próximamente"
+            "value" : "Protector de racha"
           }
         }
       }
@@ -4875,6 +5121,22 @@
         }
       }
     },
+    "Semana" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Week"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semana"
+          }
+        }
+      }
+    },
     "Ser voluntario" : {
       "comment" : "VoiceOver name of a habit icon in the icon picker",
       "localizations" : {
@@ -5053,6 +5315,22 @@
         }
       }
     },
+    "Sin período anterior para comparar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No previous period to compare with"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin período anterior para comparar"
+          }
+        }
+      }
+    },
     "Social" : {
       "comment" : "Icon category",
       "localizations" : {
@@ -5100,22 +5378,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Soledad"
-          }
-        }
-      }
-    },
-    "Sugerencia exclusiva para premium" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Premium-exclusive suggestion"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sugerencia exclusiva para premium"
           }
         }
       }
@@ -5232,22 +5494,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tecnología"
-          }
-        }
-      }
-    },
-    "Temas exclusivos" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exclusive themes"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Temas exclusivos"
           }
         }
       }
@@ -5413,6 +5659,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todavía no hay animes disponibles."
+          }
+        }
+      }
+    },
+    "Todavía no hay hábitos en este período." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No habits in this period yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no hay hábitos en este período."
           }
         }
       }
@@ -5634,6 +5896,22 @@
         }
       }
     },
+    "Tu semana, mes y año, comparados con el período anterior." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your week, month and year, compared with the previous period."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu semana, mes y año, comparados con el período anterior."
+          }
+        }
+      }
+    },
     "Términos y condiciones" : {
       "localizations" : {
         "en" : {
@@ -5646,6 +5924,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Términos y condiciones"
+          }
+        }
+      }
+    },
+    "Usa la app sin banners ni anuncios a pantalla completa." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use the app with no banners or full-screen ads."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa la app sin banners ni anuncios a pantalla completa."
           }
         }
       }
@@ -5785,6 +6079,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Widget"
+          }
+        }
+      }
+    },
+    "Widget por hábito" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per-habit widget"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widget por hábito"
           }
         }
       }

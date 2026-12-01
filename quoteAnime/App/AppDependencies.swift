@@ -34,12 +34,13 @@ final class AppDependencies: ObservableObject {
 
     // MARK: Habits ("Mi Rutina") — SwiftData-only, nil below iOS 17 (no legacy fallback yet)
     let habitRepository: HabitRepository?
-    /// Mock or StoreKit, decided by `PremiumConfig.usesRealBilling` — see `PremiumServices`.
+    /// RevenueCat behind `PremiumConfig.paymentsEnabled` — see `PremiumServices`.
     let premium = PremiumServices.live
     var premiumGate: PremiumGate { premium.gate }
     var getActiveHabitsUseCase: GetActiveHabitsUseCase?
     var getArchivedHabitsUseCase: GetArchivedHabitsUseCase?
     var getGlobalStreakUseCase: GetGlobalStreakUseCase?
+    var getRoutineStatsUseCase: GetRoutineStatsUseCase?
     var toggleHabitCompletionUseCase: ToggleHabitCompletionUseCase?
     var createHabitUseCase: CreateHabitUseCase?
     var updateHabitUseCase: UpdateHabitUseCase?
@@ -59,6 +60,8 @@ final class AppDependencies: ObservableObject {
     /// `ModelContainer` fails to build. Entry points to the feature must check this and hide
     /// themselves rather than navigating to a screen that can only apologise.
     var isRoutineAvailable: Bool { habitRepository != nil }
+
+    private var premiumChanges: AnyCancellable?
 
     /// Kept alive here — `UNUserNotificationCenter.current().delegate` is `weak`.
     private var habitReminderNotificationDelegate: HabitReminderNotificationDelegate?
@@ -146,22 +149,44 @@ final class AppDependencies: ObservableObject {
         }
         self.habitRepository = habitRepo
         if let habitRepo {
-            self.getActiveHabitsUseCase = GetActiveHabitsUseCase(repository: habitRepo)
-            self.getArchivedHabitsUseCase = GetArchivedHabitsUseCase(repository: habitRepo)
-            self.getGlobalStreakUseCase = GetGlobalStreakUseCase(repository: habitRepo)
+            let gate = premiumGate
+            let getActiveHabits = GetActiveHabitsUseCase(
+                repository: habitRepo, protectedGaps: { gate.protectedGapsPerMonth }
+            )
+            let getArchivedHabits = GetArchivedHabitsUseCase(
+                repository: habitRepo, protectedGaps: { gate.protectedGapsPerMonth }
+            )
+            let getGlobalStreak = GetGlobalStreakUseCase(repository: habitRepo)
+            self.getActiveHabitsUseCase = getActiveHabits
+            self.getArchivedHabitsUseCase = getArchivedHabits
+            self.getGlobalStreakUseCase = getGlobalStreak
+            self.getRoutineStatsUseCase = GetRoutineStatsUseCase(repository: habitRepo)
             self.toggleHabitCompletionUseCase = ToggleHabitCompletionUseCase(repository: habitRepo)
             self.createHabitUseCase = CreateHabitUseCase(repository: habitRepo, premiumGate: premiumGate)
             self.updateHabitUseCase = UpdateHabitUseCase(repository: habitRepo)
             self.archiveHabitUseCase = ArchiveHabitUseCase(repository: habitRepo)
-            self.unarchiveHabitUseCase = UnarchiveHabitUseCase(repository: habitRepo)
+            self.unarchiveHabitUseCase = UnarchiveHabitUseCase(repository: habitRepo, premiumGate: premiumGate)
             self.deleteHabitUseCase = DeleteHabitUseCase(repository: habitRepo)
 
             let refresher = RoutineWidgetRefresher(
-                getActiveHabits: GetActiveHabitsUseCase(repository: habitRepo),
-                getArchivedHabits: GetArchivedHabitsUseCase(repository: habitRepo),
-                getGlobalStreak: GetGlobalStreakUseCase(repository: habitRepo)
+                getActiveHabits: getActiveHabits,
+                getArchivedHabits: getArchivedHabits,
+                getGlobalStreak: getGlobalStreak
             )
             self.routineWidgetRefresher = refresher
+
+            // The widgets draw protected streaks and the lock, so they follow the entitlement.
+            let widgetLock = HabitWidgetLock(premiumGate: gate)
+            Task { await widgetLock.update() }
+            premiumChanges = gate.isPremiumPublisher
+                .removeDuplicates()
+                .dropFirst()
+                .sink { _ in
+                    Task {
+                        await widgetLock.update()
+                        await refresher.refresh()
+                    }
+                }
 
             HabitReminderScheduler.registerCategory()
             let delegate = HabitReminderNotificationDelegate(

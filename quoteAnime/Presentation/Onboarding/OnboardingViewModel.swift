@@ -7,9 +7,7 @@ final class OnboardingViewModel: ObservableObject {
     @Published var selectedTemplateId: String?
 
     /// The page's suggestions: bundled at once, `/habitTemplates` once `loadTemplates()` answers.
-    /// Premium-only ones are always left out here — see "Plantillas en el onboarding" in
-    /// `PARITY.md`, still undecided.
-    @Published private(set) var habitTemplates = OnboardingViewModel.offerable(GetHabitTemplatesUseCase().bundled)
+    @Published private(set) var habitTemplates = GetHabitTemplatesUseCase().bundled
     private var getHabitTemplates = GetHabitTemplatesUseCase()
 
     private var setOnboardingCompleted: SetOnboardingCompletedUseCase?
@@ -47,16 +45,12 @@ final class OnboardingViewModel: ObservableObject {
     /// longer has is cleared — the page starts with nothing selected, and "Comenzar" then finishes
     /// without a habit — rather than creating a habit from a suggestion no longer offered.
     func loadTemplates() async {
-        let loaded = Self.offerable(await getHabitTemplates.execute())
+        let loaded = await getHabitTemplates.execute()
         guard loaded != habitTemplates else { return }
         habitTemplates = loaded
         if let selectedTemplateId, !loaded.contains(where: { $0.id == selectedTemplateId }) {
             self.selectedTemplateId = nil
         }
-    }
-
-    private static func offerable(_ templates: [HabitTemplate]) -> [HabitTemplate] {
-        templates.filter { !$0.isPremiumOnly }
     }
 
     /// The suggestion whose preview the habit page shows, if any.

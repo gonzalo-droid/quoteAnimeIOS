@@ -151,12 +151,11 @@ private struct OnboardingPageView: View {
 /// background is Android's bgDark → surface → bgDark gradient, from the app's tokens.
 private struct HabitSelectionPageView: View {
     @ObservedObject var viewModel: OnboardingViewModel
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// Room the scrolling layout leaves for what `OnboardingView` draws on top of the page: the
     /// status bar and "Saltar" above, the page dots and the button below.
-    private static let accessibilityTopInset: CGFloat = 120
-    private static let accessibilityBottomInset: CGFloat = 190
+    private static let topInset: CGFloat = 120
+    private static let bottomInset: CGFloat = 190
 
     var body: some View {
         GeometryReader { geo in
@@ -167,24 +166,22 @@ private struct HabitSelectionPageView: View {
                     endPoint: .bottom
                 )
 
-                if dynamicTypeSize.isAccessibilitySize {
-                    // At accessibility sizes the page no longer fits between "Saltar" and the
-                    // button: it scrolls instead of running under them.
+                // Centred while it fits between "Saltar" and the button; with a small screen, a
+                // preview open or large text it scrolls instead of running under them.
+                ViewThatFits(in: .vertical) {
+                    VStack(spacing: 0) {
+                        Spacer(minLength: Self.topInset)
+                        VStack(spacing: 24) { sections }
+                        Spacer(minLength: Self.bottomInset / 2)
+                        Spacer(minLength: Self.bottomInset / 2)
+                    }
                     ScrollView {
                         VStack(spacing: 24) { sections }
-                            .frame(width: geo.size.width)
-                            .padding(.top, Self.accessibilityTopInset)
-                            .padding(.bottom, Self.accessibilityBottomInset)
+                            .padding(.top, Self.topInset)
+                            .padding(.bottom, Self.bottomInset)
                     }
-                } else {
-                    VStack(spacing: 24) {
-                        Spacer()
-                        sections
-                        Spacer()
-                        Spacer()
-                    }
-                    .frame(width: geo.size.width)
                 }
+                .frame(width: geo.size.width)
             }
             .frame(width: geo.size.width, height: geo.size.height)
         }

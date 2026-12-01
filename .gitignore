@@ -39,6 +39,8 @@ Thumbs.db
 # GoogleService-Info.plist contiene claves privadas de Firebase.
 # Añádelo manualmente en cada entorno o usa CI secrets.
 GoogleService-Info.plist
+# Clave pública de RevenueCat (ver RevenueCat.xcconfig)
+RevenueCat.local.xcconfig
 
 # ── Archivos de build locales ───────────────────────────────────────────────
 build/

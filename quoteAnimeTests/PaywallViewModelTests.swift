@@ -88,7 +88,6 @@ struct PaywallViewModelTests {
             (.pending, .purchasePending),
             (.failed(.network), .network),
             (.failed(.storeUnavailable), .storeUnavailable),
-            (.failed(.unverified), .purchaseUnverified),
             (.failed(.unknown), .purchaseFailed),
         ]
     )
@@ -149,14 +148,20 @@ struct PaywallViewModelTests {
         #expect(viewModel.uiState.isPremium == false)
     }
 
-    @Test("un fallo al restaurar se reporta con su motivo")
-    func restoreFails() async {
+    @Test("restaurar dice qué pasó", arguments: [
+        (PremiumRestoreOutcome.failed(.network), PaywallMessage?.some(.network)),
+        (.failed(.unknown), .restoreFailed),
+        (.failed(.storeUnavailable), .restoreFailed),
+        (.cancelled, nil),
+    ])
+    func restoreFails(outcome: PremiumRestoreOutcome, expected: PaywallMessage?) async {
         let (viewModel, store, _) = Self.makeSUT()
-        store.restoreOutcome = .failed(.network)
+        store.restoreOutcome = outcome
 
         await viewModel.restorePurchases()
 
-        #expect(viewModel.uiState.message == .network)
+        #expect(viewModel.uiState.message == expected)
+        #expect(viewModel.uiState.isRestoring == false)
     }
 
     // MARK: - Changes that happen outside the app

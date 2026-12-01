@@ -263,7 +263,7 @@ struct HabitEditorViewModelTests {
         let remote = FakeHabitTemplateRemoteSource(Self.remoteTemplates)
         let (viewModel, _) = Self.makeSUT(templates: GetHabitTemplatesUseCase(remote: remote))
 
-        await viewModel.loadTemplates(isPremium: { false })
+        await viewModel.loadTemplates()
 
         #expect(viewModel.templates.map(\.id) == ["remote_read", "remote_walk"])
     }
@@ -272,10 +272,10 @@ struct HabitEditorViewModelTests {
     func appliedSuggestionIsKept() async {
         let remote = FakeHabitTemplateRemoteSource(Self.remoteTemplates)
         let (viewModel, _) = Self.makeSUT(templates: GetHabitTemplatesUseCase(remote: remote))
-        viewModel.applyDefaultTemplate(from: viewModel.templates, isPremium: false)
+        viewModel.applyDefaultTemplate(from: viewModel.templates)
         let applied = viewModel.uiState.title
 
-        await viewModel.loadTemplates(isPremium: { false })
+        await viewModel.loadTemplates()
 
         #expect(viewModel.uiState.templateId == "theme_ninja")
         #expect(viewModel.uiState.title == applied)
@@ -286,7 +286,7 @@ struct HabitEditorViewModelTests {
         let remote = FakeHabitTemplateRemoteSource(Self.remoteTemplates)
         let (viewModel, _) = Self.makeSUT(templates: GetHabitTemplatesUseCase(remote: remote))
 
-        await viewModel.loadTemplates(isPremium: { false })
+        await viewModel.loadTemplates()
 
         #expect(viewModel.uiState.templateId == "remote_read")
         #expect(viewModel.uiState.title == String(localized: "Leer"))
@@ -299,7 +299,7 @@ struct HabitEditorViewModelTests {
         let remote = FakeHabitTemplateRemoteSource(error: FakeHabitTemplateRemoteSource.Offline())
         let (viewModel, _) = Self.makeSUT(templates: GetHabitTemplatesUseCase(remote: remote))
 
-        await viewModel.loadTemplates(isPremium: { false })
+        await viewModel.loadTemplates()
 
         #expect(viewModel.templates == DefaultHabitTemplates.all)
         #expect(viewModel.uiState.templateId == "theme_ninja")
@@ -310,7 +310,7 @@ struct HabitEditorViewModelTests {
         let remote = FakeHabitTemplateRemoteSource(Self.remoteTemplates)
         let (viewModel, _) = Self.makeSUT(habitId: "h1", templates: GetHabitTemplatesUseCase(remote: remote))
 
-        await viewModel.loadTemplates(isPremium: { false })
+        await viewModel.loadTemplates()
 
         #expect(remote.fetchCount == 0)
         #expect(viewModel.uiState.templateId == nil)
