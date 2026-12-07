@@ -36,7 +36,11 @@ struct UnarchiveHabitUseCaseTests {
         #expect(repository.archivedIds.isEmpty)
     }
 
-    private func routine(_ repository: FakeHabitRepository, gate: PremiumGate) -> RoutineViewModel {
+    private func routine(
+        _ repository: FakeHabitRepository,
+        gate: PremiumGate,
+        scheduler: FakeHabitReminderScheduler = FakeHabitReminderScheduler()
+    ) -> RoutineViewModel {
         RoutineViewModel(
             getActiveHabitsUseCase: GetActiveHabitsUseCase(
                 repository: repository, protectedGaps: { gate.protectedGapsPerMonth }
@@ -47,10 +51,25 @@ struct UnarchiveHabitUseCaseTests {
             archiveHabitUseCase: ArchiveHabitUseCase(repository: repository),
             unarchiveHabitUseCase: UnarchiveHabitUseCase(repository: repository, premiumGate: gate),
             deleteHabitUseCase: DeleteHabitUseCase(repository: repository),
-            habitReminderScheduler: FakeHabitReminderScheduler(),
+            habitReminderScheduler: scheduler,
             routineWidgetRefresher: FakeRoutineWidgetRefresher(),
             premiumGate: gate
         )
+    }
+
+    @Test("restaurar desde la lista vuelve a programar el recordatorio, salvo que el límite lo impida", arguments: [
+        (2, ["archived"]), (3, []),
+    ])
+    func restoringReschedulesTheReminder(active: Int, scheduled: [String]) async {
+        let scheduler = FakeHabitReminderScheduler()
+        let viewModel = routine(repository(active: active), gate: .fake(), scheduler: scheduler)
+        viewModel.onFilterChanged(.archived)
+        for _ in 0..<200 { await Task.yield() }
+
+        viewModel.onUnarchive("archived")
+        for _ in 0..<200 { await Task.yield() }
+
+        #expect(scheduler.scheduledHabitIds == scheduled)
     }
 
     @Test("Mi Rutina avisa cuando no puede restaurar")

@@ -144,9 +144,13 @@ final class RoutineViewModel: ObservableObject {
     }
 
     func onUnarchive(_ habitId: String) {
+        let habit = uiState.habits.first { $0.id == habitId }?.habit
         Task {
             do {
                 try await unarchiveHabitUseCase.execute(id: habitId)
+                if let habit {
+                    await habitReminderScheduler.schedule(habit: habit)
+                }
                 await load()
                 await routineWidgetRefresher.refresh()
             } catch UnarchiveHabitError.habitLimitReached {

@@ -9,7 +9,7 @@ Versions follow `MAJOR.MINOR.PATCH` — bumped in Xcode under `MARKETING_VERSION
 ## [Unreleased]
 
 ### Added
-- **Premium con RevenueCat** (apagado hasta la 1.3.0): planes mensual y anual, "Restaurar compras", privacidad y términos en el paywall.
+- **Premium con RevenueCat** (apagado hasta crear los productos y las claves): planes mensual y anual, "Restaurar compras", privacidad y términos en el paywall.
 - **Estadísticas** de semana, mes y año y **protector de racha** (2 días sueltos al mes por hábito), solo con Premium y con los pagos encendidos.
 
 ### Changed
@@ -19,6 +19,9 @@ Versions follow `MAJOR.MINOR.PATCH` — bumped in Xcode under `MARKETING_VERSION
 
 ### Removed
 - El premium simulado y el botón de prueba en TestFlight.
+
+### Fixed
+- Restaurar un hábito archivado desde la lista vuelve a programar su recordatorio.
 
 ## [1.2.2] — 2026-12
 
