@@ -32,7 +32,7 @@ struct SettingsView: View {
 
     var body: some View {
         List {
-            if PremiumConfig.paymentsEnabled {
+            if PremiumConfig.paymentsOn {
                 premiumSection
             }
             // Hidden for now, like Android (bcfd711): the anime selection is not offered.

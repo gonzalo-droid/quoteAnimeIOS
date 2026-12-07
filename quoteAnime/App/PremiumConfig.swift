@@ -17,6 +17,16 @@ enum PremiumConfig {
     /// 5. **Docs** — `PARITY.md`, `CLAUDE.md` and `CHANGELOG.md`.
     static let paymentsEnabled = false
 
+    /// What the app uses: `paymentsEnabled`, or a Debug run launched with `-paymentsEnabled YES`
+    /// to buy from RevenueCat's Test Store.
+    static let paymentsOn: Bool = {
+        #if DEBUG
+        return paymentsEnabled || UserDefaults.standard.bool(forKey: "paymentsEnabled")
+        #else
+        return paymentsEnabled
+        #endif
+    }()
+
     /// Blank by default: with no key there are no plans and nothing is configured.
     static var revenueCatAPIKey: String {
         Bundle.main.object(forInfoDictionaryKey: "RevenueCatAPIKey") as? String ?? ""

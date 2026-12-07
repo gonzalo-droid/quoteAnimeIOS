@@ -2,4 +2,7 @@
 // Blank here on purpose: with no key the SDK is never configured and there are no plans.
 // Put the key in RevenueCat.local.xcconfig (git-ignored): REVENUECAT_API_KEY = <key>
 REVENUECAT_API_KEY =
+// Debug uses the Test Store key (test_…), also from the local file: REVENUECAT_TEST_API_KEY = <key>.
+// A Test Store key makes the SDK crash Release builds on purpose, so it never goes there.
+REVENUECAT_API_KEY[config=Debug] = $(REVENUECAT_TEST_API_KEY)
 #include? "RevenueCat.local.xcconfig"

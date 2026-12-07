@@ -11,7 +11,7 @@ struct PremiumServices {
     static let live = make()
 
     static func make(
-        paymentsEnabled: Bool = PremiumConfig.paymentsEnabled,
+        paymentsEnabled: Bool = PremiumConfig.paymentsOn,
         client: RevenueCatClient? = nil,
         defaults: UserDefaults = .standard
     ) -> PremiumServices {

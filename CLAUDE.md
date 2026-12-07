@@ -37,6 +37,9 @@ xcrun simctl launch booted com.gonzadev.quoteAnime -AppleLanguages "(en)" -Apple
      Product: `RevenueCat` only, app target only (never the widget extension, never RevenueCatUI).
      Its public key is the build setting `REVENUECAT_API_KEY` → Info.plist `RevenueCatAPIKey`, blank
      in `RevenueCat.xcconfig`; a real one goes in `RevenueCat.local.xcconfig` (git-ignored).
+     Debug reads `REVENUECAT_TEST_API_KEY` (RevenueCat Test Store, `test_…`) from that file instead: a
+     Test Store key crashes Release on purpose. Launch a Debug build with `-paymentsEnabled YES`
+     (`PremiumConfig.paymentsOn`) to buy from the Test Store; `paymentsEnabled` stays the shipped switch.
 
 3. **Add `GoogleService-Info.plist`** (Firebase project config) to the app target root.
 
