@@ -22,6 +22,7 @@ Versions follow `MAJOR.MINOR.PATCH` — bumped in Xcode under `MARKETING_VERSION
 
 ### Fixed
 - Restaurar un hábito archivado desde la lista vuelve a programar su recordatorio.
+- El paywall muestra sus avisos (compra fallida, cancelada, restaurada) fijos al pie de la pantalla; antes quedaban fuera de la vista.
 
 ## [1.2.2] — 2026-12
 

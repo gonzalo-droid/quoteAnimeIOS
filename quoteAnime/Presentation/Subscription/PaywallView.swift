@@ -89,9 +89,14 @@ struct PaywallView: View {
                     .padding(.bottom, 32)
             }
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) { messageBanner }
         .background(Color.bgDark.ignoresSafeArea())
         .navigationBarHidden(true)
         .onAppear { viewModel.onAppear() }
+        .onChange(of: viewModel.uiState.message) { message in
+            guard let message else { return }
+            UIAccessibility.post(notification: .announcement, argument: message.text)
+        }
         .sheet(isPresented: $viewModel.isShowingCancelSheet) {
             CancelSubscriptionSheet(
                 onKeepPremium: viewModel.onKeepPremium,
@@ -152,8 +157,6 @@ struct PaywallView: View {
                     )
             }
 
-            messageBanner
-
             // QA affordance, DEBUG builds only, like Android's.
             if viewModel.uiState.canUseTestPremium {
                 Button("Quitar premium (solo pruebas)") { viewModel.setTestPremium(false) }
@@ -185,7 +188,6 @@ struct PaywallView: View {
             }
 
             restoreButton
-            messageBanner
 
             if viewModel.uiState.canUseTestPremium {
                 Button("Activar premium (solo pruebas)") { viewModel.setTestPremium(true) }
@@ -326,22 +328,37 @@ struct PaywallView: View {
         .accessibilityLabel("Restaurar compras")
     }
 
-    /// iOS has no snackbar. An inline banner keeps the message next to the button that caused it
-    /// instead of interrupting with an alert the user has to dismiss.
+    /// iOS has no snackbar. Pinned to the bottom edge, outside the scroll: inline it was drawn
+    /// below the fold, and a failed purchase looked like nothing had happened.
     @ViewBuilder
     private var messageBanner: some View {
         if let message = viewModel.uiState.message {
             Button(action: viewModel.onMessageShown) {
-                Text(verbatim: message.text)
-                    .scaledFont(size: 13)
-                    .foregroundColor(.textPrimary)
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(12)
-                    .background(Color.surface)
-                    .cornerRadius(12)
+                HStack(spacing: 12) {
+                    Text(verbatim: message.text)
+                        .scaledFont(size: 14)
+                        .foregroundColor(.textPrimary)
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: "xmark")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundColor(.textSecondary)
+                        .accessibilityHidden(true)
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
+                .frame(minHeight: 48)
+                .background(Color.surface)
+                .cornerRadius(12)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12)
+                        .stroke(Color.outline.opacity(0.4), lineWidth: 1)
+                )
             }
             .accessibilityHint("Toca para descartar")
+            .padding(.horizontal, 24)
+            .padding(.vertical, 8)
+            .background(Color.bgDark)
         }
     }
 

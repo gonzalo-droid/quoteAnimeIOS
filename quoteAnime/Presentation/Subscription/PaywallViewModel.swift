@@ -123,6 +123,7 @@ final class PaywallViewModel: ObservableObject {
 
     func subscribe() async {
         guard uiState.canSubscribe, let offer = uiState.selectedOffer else { return }
+        uiState.message = nil
         uiState.isPurchasing = true
         let outcome = await store.purchase(offer)
         uiState.isPurchasing = false
@@ -145,6 +146,7 @@ final class PaywallViewModel: ObservableObject {
 
     func restorePurchases() async {
         guard !uiState.isRestoring, !uiState.isPurchasing else { return }
+        uiState.message = nil
         uiState.isRestoring = true
         let outcome = await store.restore()
         uiState.isRestoring = false
