@@ -154,7 +154,7 @@ private struct QuotePageView: View {
     @State private var favoriteScale: CGFloat = 1
 
     var body: some View {
-        QuoteDetailView(quote: quote, colorFallback: colorFallback) {
+        QuoteDetailView(quote: quote, onLike: onFavorite, colorFallback: colorFallback) {
             VStack(spacing: 0) {
                 // Action buttons row
                 HStack(spacing: 36) {
