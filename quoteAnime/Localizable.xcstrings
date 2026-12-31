@@ -270,6 +270,47 @@
         }
       }
     },
+    "%lld frases" : {
+      "comment" : "Catalogue: how many quotes an anime has",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld quote"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld quotes"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld frase"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld frases"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld puntos menos que el período anterior" : {
       "localizations" : {
         "en" : {
@@ -4637,6 +4678,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ponle un nombre al hábito para poder guardarlo."
+          }
+        }
+      }
+    },
+    "Por emoción" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By emotion"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por emoción"
           }
         }
       }

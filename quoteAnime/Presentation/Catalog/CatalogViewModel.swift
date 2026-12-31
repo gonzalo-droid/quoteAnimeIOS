@@ -6,6 +6,10 @@ import Combine
 enum CatalogFilter: Equatable {
     case favorites
     case all
+    /// The list of animes, not of quotes: tapping one opens `byAnime`.
+    case animes
+    /// `Quote.anime`. Browsing only: it never touches the Settings selection.
+    case byAnime(String)
     case byEmotion(categoryId: String, label: String)
 
     /// Display text. The emotion label is already localized in `allEmotionCategories`.
@@ -13,6 +17,8 @@ enum CatalogFilter: Equatable {
         switch self {
         case .favorites:                    return String(localized: "Favoritos")
         case .all:                          return String(localized: "Todas", comment: "Catalog filter: all quotes")
+        case .animes:                       return String(localized: "Animes")
+        case .byAnime(let anime):           return anime
         case .byEmotion(_, let label):      return label
         }
     }
@@ -48,6 +54,7 @@ struct CatalogUiState {
     var selectedFilter: CatalogFilter? = nil   // nil = Selector screen
     var selectedQuote: Quote? = nil            // non-nil = Detail screen
     var quotes: [Quote] = []
+    var animes: [AnimeSummary] = []            // only for the .animes filter
     var isLoading: Bool = false
     var isEmpty: Bool { !isLoading && quotes.isEmpty }
 }
@@ -90,7 +97,9 @@ final class CatalogViewModel: ObservableObject {
         loadTask = Task { await loadQuotes(for: filter) }
     }
 
+    /// An anime's quotes go back to the anime list; every other list, to the selector.
     func onBackFromList() {
+        if case .byAnime = uiState.selectedFilter { return onFilterSelected(.animes) }
         uiState.selectedFilter = nil
         uiState.selectedQuote  = nil
         uiState.quotes         = []
@@ -109,6 +118,10 @@ final class CatalogViewModel: ObservableObject {
             do {
                 try await toggleFavoriteUseCase.execute(quote)
                 let newFav = !quote.isFavorite
+                // The lists are rebuilt from this cache, so it has to know about the change too
+                if let idx = allQuotesCache.firstIndex(where: { $0.id == quote.id }) {
+                    allQuotesCache[idx].isFavorite = newFav
+                }
                 // Update in list
                 if let idx = uiState.quotes.firstIndex(where: { $0.id == quote.id }) {
                     uiState.quotes[idx].isFavorite = newFav
@@ -154,6 +167,13 @@ final class CatalogViewModel: ObservableObject {
             case .all:
                 if allQuotesCache.isEmpty { await preloadAllQuotes() }
                 uiState.quotes = allQuotesCache
+            case .animes:
+                if allQuotesCache.isEmpty { await preloadAllQuotes() }
+                uiState.quotes = allQuotesCache
+                uiState.animes = AnimeSummary.list(from: allQuotesCache)
+            case .byAnime(let anime):
+                if allQuotesCache.isEmpty { await preloadAllQuotes() }
+                uiState.quotes = allQuotesCache.filter { $0.anime == anime }
             case .byEmotion(let categoryId, _):
                 if allQuotesCache.isEmpty { await preloadAllQuotes() }
                 uiState.quotes = allQuotesCache.filter { $0.categories.contains(categoryId) }
