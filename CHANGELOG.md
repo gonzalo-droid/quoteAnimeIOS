@@ -8,6 +8,9 @@ Versions follow `MAJOR.MINOR.PATCH` — bumped in Xcode under `MARKETING_VERSION
 
 ## [Unreleased]
 
+### Added
+- Doble toque sobre una frase (Inicio y detalle de Explorar) la guarda en favoritos con un corazón animado. Nunca la quita: para eso está el botón.
+
 ## [1.2.2] — 2026-12
 
 ### Added
