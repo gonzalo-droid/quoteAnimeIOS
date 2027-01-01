@@ -54,7 +54,8 @@ struct CatalogUiState {
     var selectedFilter: CatalogFilter? = nil   // nil = Selector screen
     var selectedQuote: Quote? = nil            // non-nil = Detail screen
     var quotes: [Quote] = []
-    var animes: [AnimeSummary] = []            // only for the .animes filter
+    var animes: [AnimeSummary] = []
+    var animesLoading: Bool = true             // the cover row; the lists use isLoading
     var isLoading: Bool = false
     var isEmpty: Bool { !isLoading && quotes.isEmpty }
 }
@@ -72,6 +73,8 @@ final class CatalogViewModel: ObservableObject {
     private let toggleFavoriteUseCase: ToggleFavoriteUseCase
     private var allQuotesCache: [Quote] = []
     private var loadTask: Task<Void, Never>?
+    /// Where an anime was opened from: the anime list, or nil for the covers of the selector.
+    private var animeOrigin: CatalogFilter?
 
     init(
         getAllQuotesUseCase: GetAllQuotesUseCase,
@@ -91,15 +94,16 @@ final class CatalogViewModel: ObservableObject {
     }
 
     func onFilterSelected(_ filter: CatalogFilter) {
+        if case .byAnime = filter { animeOrigin = uiState.selectedFilter }
         uiState.selectedFilter = filter
         uiState.selectedQuote  = nil
         loadTask?.cancel()
         loadTask = Task { await loadQuotes(for: filter) }
     }
 
-    /// An anime's quotes go back to the anime list; every other list, to the selector.
+    /// An anime's quotes go back to where it was opened; every other list, to the selector.
     func onBackFromList() {
-        if case .byAnime = uiState.selectedFilter { return onFilterSelected(.animes) }
+        if case .byAnime = uiState.selectedFilter, let animeOrigin { return onFilterSelected(animeOrigin) }
         uiState.selectedFilter = nil
         uiState.selectedQuote  = nil
         uiState.quotes         = []
@@ -153,9 +157,11 @@ final class CatalogViewModel: ObservableObject {
     private func preloadAllQuotes() async {
         do {
             allQuotesCache = try await getAllQuotesUseCase.execute()
+            uiState.animes = AnimeSummary.list(from: allQuotesCache)
         } catch {
             print("[CatalogViewModel] preload error: \(error)")
         }
+        uiState.animesLoading = false
     }
 
     private func loadQuotes(for filter: CatalogFilter) async {
@@ -170,7 +176,6 @@ final class CatalogViewModel: ObservableObject {
             case .animes:
                 if allQuotesCache.isEmpty { await preloadAllQuotes() }
                 uiState.quotes = allQuotesCache
-                uiState.animes = AnimeSummary.list(from: allQuotesCache)
             case .byAnime(let anime):
                 if allQuotesCache.isEmpty { await preloadAllQuotes() }
                 uiState.quotes = allQuotesCache.filter { $0.anime == anime }
