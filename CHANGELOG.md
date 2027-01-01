@@ -24,6 +24,8 @@ Versions follow `MAJOR.MINOR.PATCH` — bumped in Xcode under `MARKETING_VERSION
 - El premium simulado y el botón de prueba en TestFlight.
 
 ### Fixed
+- Explorar abre con las portadas de inmediato: usa las frases que Inicio ya descargó en vez de bajarlas otra vez.
+- Si la lista de imágenes falla una vez, la app la vuelve a pedir en lugar de quedarse sin imágenes hasta cerrarla.
 - Restaurar un hábito archivado desde la lista vuelve a programar su recordatorio.
 - El paywall muestra sus avisos (compra fallida, cancelada, restaurada) fijos al pie de la pantalla; antes quedaban fuera de la vista.
 - En iOS 26 o superior, la imagen de la frase en Inicio llega hasta el borde superior sin una franja oscura bajo la barra de estado.
