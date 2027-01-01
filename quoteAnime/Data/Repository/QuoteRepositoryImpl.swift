@@ -6,7 +6,6 @@ final class QuoteRepositoryImpl: QuoteRepository {
     private let favoriteStorage: FavoriteStorageProtocol
     private let imageCache = AnimeImageCache()
     private var cache: [Quote] = []
-    private var imagesFetched = false
 
     init(
         remoteDataSource: QuoteRemoteDataSource,
@@ -19,7 +18,10 @@ final class QuoteRepositoryImpl: QuoteRepository {
     }
 
     func fetchAllQuotes() async throws -> [Quote] {
-        await preloadImagesIfNeeded()
+        await loadImages()
+        // One download per session: Explore opens with the feed Home already has. Without the
+        // images it is fetched again, so the quotes don't stay without them.
+        if !cache.isEmpty, imageCache.isLoaded { return cache }
         let dtos = try await remoteDataSource.fetchAllQuotes()
         let quotes: [Quote] = dtos.map { dto in
             var q = dto.toDomain()
@@ -49,7 +51,7 @@ final class QuoteRepositoryImpl: QuoteRepository {
     }
 
     func fetchFavorites() async throws -> [Quote] {
-        await preloadImagesIfNeeded()
+        await loadImages()
         let favorites = try favoriteStorage.fetchAll()
         // A favorite saved before `quoteEn` existed has no English text; the feed already in
         // memory may have it. Only in memory — the stored copy stays as it was.
@@ -67,14 +69,7 @@ final class QuoteRepositoryImpl: QuoteRepository {
 
     // MARK: Private
 
-    private func preloadImagesIfNeeded() async {
-        guard !imagesFetched else { return }
-        imagesFetched = true
-        do {
-            let images = try await imagesDataSource.fetchImages()
-            imageCache.load(images: images)
-        } catch {
-            print("[QuoteRepositoryImpl] image preload failed: \(error)")
-        }
+    private func loadImages() async {
+        await imageCache.loadIfNeeded { [imagesDataSource] in try await imagesDataSource.fetchImages() }
     }
 }

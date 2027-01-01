@@ -52,6 +52,7 @@ struct RoutineView: View {
         .background(Color.bgDark.ignoresSafeArea())
         .navigationBarHidden(true)
         .onAppear { viewModel.onAppear() }
+        .habitLimitAlert(isPresented: $viewModel.uiState.isShowingLimitMessage)
     }
 
     private var topBar: some View {
@@ -69,6 +70,20 @@ struct RoutineView: View {
                     .font(.headline)
                     .foregroundColor(.textPrimary)
                     .frame(maxWidth: .infinity, alignment: .center)
+                    // Keeps the title centred opposite two buttons.
+                    .padding(.leading, viewModel.uiState.showStats ? 44 : 0)
+
+                if viewModel.uiState.showStats {
+                    Button {
+                        router.push(viewModel.uiState.canOpenStats ? .stats : .paywall)
+                    } label: {
+                        Image(systemName: "chart.bar.fill")
+                            .font(.system(size: 18, weight: .semibold))
+                            .foregroundColor(viewModel.uiState.canOpenStats ? .textPrimary : .textSecondary)
+                            .frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel("Estadísticas")
+                }
 
                 Button {
                     router.push(viewModel.uiState.canAddHabit ? .habitEditor(habitId: nil) : .paywall)
@@ -174,6 +189,17 @@ struct RoutineView: View {
             .padding(.horizontal, 16)
             .padding(.top, 8)
             .padding(.bottom, 24)
+        }
+    }
+}
+
+extension View {
+    /// Shared by the list and the detail: both can refuse to restore a habit.
+    func habitLimitAlert(isPresented: Binding<Bool>) -> some View {
+        alert("Límite alcanzado", isPresented: isPresented) {
+            Button("Entendido", role: .cancel) {}
+        } message: {
+            Text("Llegaste al límite de hábitos activos de tu plan. Archiva uno para restaurar este.")
         }
     }
 }

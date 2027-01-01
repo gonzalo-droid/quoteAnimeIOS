@@ -2,12 +2,8 @@ import SwiftUI
 
 struct HabitEditorView: View {
     @StateObject private var viewModel: HabitEditorViewModel
-    @EnvironmentObject private var router: AppRouter
     @Environment(\.dismiss) private var dismiss
     @State private var showIconPicker = false
-
-    /// Observed so a template unlocked mid-session stops showing its padlock.
-    @ObservedObject private var premiumGate: PremiumGate
 
     init(
         habitId: String?,
@@ -16,7 +12,6 @@ struct HabitEditorView: View {
         habitRepository: HabitRepository,
         habitReminderScheduler: HabitReminderScheduling,
         routineWidgetRefresher: RoutineWidgetRefreshing,
-        premiumGate: PremiumGate,
         analytics: RoutineAnalytics,
         getHabitTemplates: GetHabitTemplatesUseCase = GetHabitTemplatesUseCase()
     ) {
@@ -30,7 +25,6 @@ struct HabitEditorView: View {
             analytics: analytics,
             getHabitTemplates: getHabitTemplates
         ))
-        _premiumGate = ObservedObject(wrappedValue: premiumGate)
     }
 
     var body: some View {
@@ -66,10 +60,10 @@ struct HabitEditorView: View {
         .navigationBarHidden(true)
         .onAppear {
             viewModel.onAppear()
-            viewModel.applyDefaultTemplate(from: viewModel.templates, isPremium: premiumGate.unlocksPremiumFeatures)
+            viewModel.applyDefaultTemplate(from: viewModel.templates)
         }
         .task {
-            await viewModel.loadTemplates(isPremium: { premiumGate.unlocksPremiumFeatures })
+            await viewModel.loadTemplates()
         }
         .sheet(isPresented: $showIconPicker) {
             HabitIconPickerView(selectedKey: $viewModel.uiState.iconKey)
@@ -150,23 +144,18 @@ struct HabitEditorView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 10) {
                     ForEach(viewModel.templates) { template in
-                        let isLocked = template.isLocked(isPremium: premiumGate.unlocksPremiumFeatures)
                         // Android's `FilterChip(selected = templateId == template.id)`: now that a
                         // new habit starts from a suggestion, the chip has to say which one.
                         let isSelected = viewModel.uiState.templateId == template.id
                         Button {
-                            if isLocked {
-                                router.push(.paywall)
-                            } else {
-                                viewModel.onTemplateSelected(template)
-                            }
+                            viewModel.onTemplateSelected(template)
                         } label: {
                             HStack(spacing: 6) {
-                                Image(systemName: isLocked ? "lock.fill" : HabitIcons.symbol(for: template.iconKey))
+                                Image(systemName: HabitIcons.symbol(for: template.iconKey))
                                 Text(verbatim: template.title)
                                     .font(.footnote.weight(.medium))
                             }
-                            .foregroundColor(isLocked ? .textSecondary : (isSelected ? .bgDark : .textPrimary))
+                            .foregroundColor(isSelected ? .bgDark : .textPrimary)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 8)
                             .background(isSelected ? Color.accentPurple : Color.surface)
@@ -177,7 +166,6 @@ struct HabitEditorView: View {
                             )
                         }
                         .accessibilityAddTraits(isSelected ? .isSelected : [])
-                        .accessibilityHint(isLocked ? Text("Sugerencia exclusiva para premium") : Text(verbatim: ""))
                     }
                 }
             }

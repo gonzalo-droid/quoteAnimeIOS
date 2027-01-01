@@ -43,12 +43,9 @@ struct QuoteAnimeApp: App {
                     guard let link = AppDeepLink(url: url) else { return }
                     router.open(link)
                 }
-                // Android re-syncs the entitlement on every process start, and its billing
-                // repository asks for a re-sync on every return to the foreground too (which its
-                // own code never wires up). iOS does both: a subscription cancelled or refunded
-                // in Settings has to be noticed without a cold launch. While
-                // `PremiumConfig.usesRealBilling` is false the same call never reaches StoreKit's
-                // entitlements — it only settles whether this release build is TestFlight.
+                // At launch and on every return to the foreground, like Android: a subscription
+                // cancelled or refunded in Settings has to be noticed without a cold launch. Does
+                // nothing while `PremiumConfig.paymentsEnabled` is false.
                 .task { await dependencies.premiumGate.refresh() }
                 .task { await AdsConsentManager.shared.gatherConsent() }
                 .onChange(of: scenePhase) { newPhase in

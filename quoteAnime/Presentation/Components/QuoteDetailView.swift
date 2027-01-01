@@ -4,9 +4,14 @@ import SwiftUI
 struct QuoteDetailView<Actions: View>: View {
     let quote: Quote
     var onBack: (() -> Void)? = nil
+    /// Called on a double tap when the quote is not a favorite yet. A double tap never removes
+    /// the favorite; it only replays the heart.
+    var onLike: () -> Void = {}
     /// Gradient shown when quote.imageUrl is nil. Defaults to dark gradient when not provided.
     var colorFallback: LinearGradient? = nil
     @ViewBuilder var actions: () -> Actions
+
+    @State private var likeTaps = 0
 
     var body: some View {
         GeometryReader { geo in
@@ -35,6 +40,15 @@ struct QuoteDetailView<Actions: View>: View {
                         .padding(.bottom, geo.safeAreaInsets.bottom + 20)
                 }
             }
+        }
+        .contentShape(Rectangle())
+        .onTapGesture(count: 2) {
+            likeTaps += 1
+            if !quote.isFavorite { onLike() }
+        }
+        .overlay {
+            // A new id per tap restarts the animation from scratch.
+            if likeTaps > 0 { LikeHeart().id(likeTaps) }
         }
         .ignoresSafeArea()
         // Back button as overlay so SwiftUI maneja el safe area automáticamente
@@ -121,6 +135,28 @@ struct QuoteDetailView<Actions: View>: View {
         // The quote fills the screen with nothing to scroll: past this size a long quote would
         // push the author and the anime off it.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    }
+}
+
+/// Big heart that pops once and fades. Decorative: the favorite button carries the state.
+private struct LikeHeart: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var scale: CGFloat = 0.4
+    @State private var opacity: Double = 1
+
+    var body: some View {
+        Image(systemName: "heart.fill")
+            .font(.system(size: 110))
+            .foregroundColor(.heartRed)
+            .scaleEffect(reduceMotion ? 1 : scale)
+            .opacity(opacity)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .task {
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.45)) { scale = 1 }
+                try? await Task.sleep(nanoseconds: 600_000_000)
+                withAnimation(.easeOut(duration: 0.25)) { opacity = 0 }
+            }
     }
 }
 

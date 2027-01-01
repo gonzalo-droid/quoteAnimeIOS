@@ -3,9 +3,15 @@ import Foundation
 struct GetArchivedHabitsUseCase {
     private let repository: HabitRepository
     private let calculateStreak: CalculateStreakUseCase
+    private let protectedGaps: () -> Int
 
-    init(repository: HabitRepository, calendar: Calendar = .current) {
+    init(
+        repository: HabitRepository,
+        calendar: Calendar = .current,
+        protectedGaps: @escaping () -> Int = { 0 }
+    ) {
         self.repository = repository
+        self.protectedGaps = protectedGaps
         self.calculateStreak = CalculateStreakUseCase(calendar: calendar)
     }
 
@@ -19,7 +25,9 @@ struct GetArchivedHabitsUseCase {
 
         for habit in habits {
             let dates = try await repository.fetchCompletions(habitId: habit.id)
-            let streak = calculateStreak.execute(dates: dates, today: today)
+            let streak = calculateStreak.execute(
+                dates: dates, today: today, protectedGapsPerMonth: protectedGaps()
+            )
             result.append(HabitWithProgress(habit: habit, completions: Set(dates), streak: streak))
         }
         return result
