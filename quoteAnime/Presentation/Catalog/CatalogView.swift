@@ -6,6 +6,8 @@ struct CatalogView: View {
     @Environment(\.dismiss) private var dismiss
     /// Observed so the banner disappears the moment premium turns on.
     @ObservedObject private var premiumGate: PremiumGate
+    /// The anime last opened: coming back, the list scrolls to it instead of to the top.
+    @State private var openedAnime: AnimeSummary.ID?
 
     init(
         getAllQuotesUseCase: GetAllQuotesUseCase,
@@ -61,11 +63,16 @@ struct CatalogView: View {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 20) {
                     // Main action cards row
-                    HStack(spacing: 12) {
+                    HStack(spacing: 10) {
                         mainFilterCard(
                             icon: "heart.fill",
                             color: .heartRed,
                             filter: .favorites
+                        )
+                        mainFilterCard(
+                            icon: "tv.fill",
+                            color: Color(hex: "#FFB74D"),
+                            filter: .animes
                         )
                         mainFilterCard(
                             icon: "rectangle.stack.fill",
@@ -74,6 +81,13 @@ struct CatalogView: View {
                         )
                     }
                     .padding(.horizontal, 16)
+
+                    Text("Por emoción")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(.textSecondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 20)
+                        .accessibilityAddTraits(.isHeader)
 
                     // Emotion grid (2 columns)
                     LazyVGrid(
@@ -92,23 +106,28 @@ struct CatalogView: View {
         }
     }
 
+    /// Solid colour, so these three stand apart from the tinted emotions.
     private func mainFilterCard(icon: String, color: Color, filter: CatalogFilter) -> some View {
-        Button { viewModel.onFilterSelected(filter) } label: {
-            HStack(spacing: 10) {
+        Button {
+            openedAnime = nil
+            viewModel.onFilterSelected(filter)
+        } label: {
+            VStack(spacing: 8) {
                 Image(systemName: icon)
-                    .font(.system(size: 20))
-                    .foregroundColor(color)
+                    .font(.system(size: 28))
+                    .frame(height: 34)   // the symbols differ in height; keeps the three labels aligned
                 Text(filter.label)
-                    .font(.callout.weight(.semibold))
-                    .foregroundColor(.textPrimary)
+                    .font(.callout.weight(.bold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    // Three across: past this size "Favoritos" no longer fits, as in the top bar
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             }
-            .frame(maxWidth: .infinity, minHeight: 64)
-            .background(Color.surface)
-            .cornerRadius(16)
-            .overlay(
-                RoundedRectangle(cornerRadius: 16)
-                    .stroke(color.opacity(0.4), lineWidth: 1)
-            )
+            .foregroundColor(.bgDark)
+            .padding(.horizontal, 6)
+            .frame(maxWidth: .infinity, minHeight: 112)
+            .background(color)
+            .cornerRadius(20)
         }
     }
 
@@ -155,6 +174,8 @@ struct CatalogView: View {
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 32)
                 Spacer()
+            } else if filter == .animes {
+                animeList
             } else {
                 ScrollView(showsIndicators: false) {
                     LazyVStack(spacing: 12) {
@@ -171,6 +192,58 @@ struct CatalogView: View {
                     .padding(.bottom, 20)
                 }
             }
+        }
+    }
+
+    private var animeList: some View {
+        ScrollViewReader { proxy in
+            ScrollView(showsIndicators: false) {
+                LazyVStack(spacing: 10) {
+                    ForEach(viewModel.uiState.animes) { anime in
+                        animeCard(anime)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
+            }
+            .onAppear {
+                if let openedAnime { proxy.scrollTo(openedAnime, anchor: .center) }
+            }
+        }
+    }
+
+    private func animeCard(_ anime: AnimeSummary) -> some View {
+        Button {
+            openedAnime = anime.id
+            viewModel.onFilterSelected(.byAnime(anime.name))
+        } label: {
+            HStack(spacing: 14) {
+                Circle()
+                    .fill(anime.color)
+                    .frame(width: 12, height: 12)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: anime.name)
+                        .font(.body.weight(.semibold))
+                        .foregroundColor(.textPrimary)
+                        .multilineTextAlignment(.leading)
+                    Text("\(anime.quoteCount) frases")
+                        .font(.footnote)
+                        .foregroundColor(.textPrimary.opacity(0.75))
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundColor(.textPrimary.opacity(0.75))
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity, minHeight: 76)
+            .background(anime.color.opacity(0.22))
+            .cornerRadius(16)
+            .overlay(
+                RoundedRectangle(cornerRadius: 16)
+                    .stroke(anime.color.opacity(0.55), lineWidth: 1)
+            )
         }
     }
 

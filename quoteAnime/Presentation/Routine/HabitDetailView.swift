@@ -26,6 +26,7 @@ struct HabitDetailView: View {
         deleteHabitUseCase: DeleteHabitUseCase,
         habitReminderScheduler: HabitReminderScheduling,
         routineWidgetRefresher: RoutineWidgetRefreshing,
+        premiumGate: PremiumGate,
         analytics: RoutineAnalytics
     ) {
         _viewModel = StateObject(wrappedValue: HabitDetailViewModel(
@@ -37,6 +38,7 @@ struct HabitDetailView: View {
             deleteHabitUseCase: deleteHabitUseCase,
             habitReminderScheduler: habitReminderScheduler,
             routineWidgetRefresher: routineWidgetRefresher,
+            premiumGate: premiumGate,
             analytics: analytics
         ))
     }
@@ -55,6 +57,7 @@ struct HabitDetailView: View {
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbar { ToolbarItem(placement: .navigationBarTrailing) { actionsMenu } }
             .onAppear { viewModel.onAppear() }
+            .habitLimitAlert(isPresented: $viewModel.uiState.isShowingLimitMessage)
             .onChange(of: viewModel.uiState.shouldDismiss) { shouldDismiss in
                 if shouldDismiss { dismiss() }
             }
@@ -368,10 +371,11 @@ private final class PreviewHabitRepository: HabitRepository {
             repository: repository,
             toggleHabitCompletionUseCase: ToggleHabitCompletionUseCase(repository: repository),
             archiveHabitUseCase: ArchiveHabitUseCase(repository: repository),
-            unarchiveHabitUseCase: UnarchiveHabitUseCase(repository: repository),
+            unarchiveHabitUseCase: UnarchiveHabitUseCase(repository: repository, premiumGate: .shared),
             deleteHabitUseCase: DeleteHabitUseCase(repository: repository),
             habitReminderScheduler: HabitReminderScheduler(),
             routineWidgetRefresher: NoopRoutineWidgetRefresher(),
+            premiumGate: .shared,
             analytics: NoopRoutineAnalytics()
         )
         .environmentObject(AppRouter())

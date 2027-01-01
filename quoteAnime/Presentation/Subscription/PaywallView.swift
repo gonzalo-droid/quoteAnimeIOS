@@ -4,11 +4,12 @@ struct PaywallView: View {
     @StateObject private var viewModel: PaywallViewModel
     @ObservedObject private var premiumGate: PremiumGate
     @Environment(\.dismiss) private var dismiss
+    @State private var showPrivacyPolicy = false
+    @State private var showTerms = false
 
     init(
         premiumGate: PremiumGate,
         store: PremiumStore,
-        purchaseAvailability: PremiumPurchaseAvailability = .store,
         testControls: TestPremiumControlling? = nil
     ) {
         self.premiumGate = premiumGate
@@ -16,7 +17,6 @@ struct PaywallView: View {
             wrappedValue: PaywallViewModel(
                 premiumGate: premiumGate,
                 store: store,
-                purchaseAvailability: purchaseAvailability,
                 testControls: testControls
             )
         )
@@ -58,12 +58,22 @@ struct PaywallView: View {
                     benefitRow(
                         icon: "nosign",
                         title: "Sin anuncios",
-                        body: "Comparte tus frases favoritas sin interrupciones publicitarias."
+                        body: "Usa la app sin banners ni anuncios a pantalla completa."
                     )
                     benefitRow(
-                        icon: "sparkles",
-                        title: "Temas exclusivos",
-                        body: "Accede a colecciones temáticas exclusivas, como Pokémon y Black Clover."
+                        icon: "square.grid.2x2.fill",
+                        title: "Widget por hábito",
+                        body: "Pon en tu pantalla de inicio el mapa de cada hábito."
+                    )
+                    benefitRow(
+                        icon: "chart.bar.fill",
+                        title: "Estadísticas",
+                        body: "Tu semana, mes y año, comparados con el período anterior."
+                    )
+                    benefitRow(
+                        icon: "shield.fill",
+                        title: "Protector de racha",
+                        body: "Perdona hasta 2 días sueltos al mes en cada hábito."
                     )
                 }
                 .padding(.top, 32)
@@ -72,18 +82,33 @@ struct PaywallView: View {
                 ctaSection
                     .padding(.top, 36)
                     .padding(.horizontal, 24)
+
+                legalLinks
+                    .padding(.top, 8)
+                    .padding(.horizontal, 24)
                     .padding(.bottom, 32)
             }
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) { messageBanner }
         .background(Color.bgDark.ignoresSafeArea())
         .navigationBarHidden(true)
         .onAppear { viewModel.onAppear() }
+        .onChange(of: viewModel.uiState.message) { message in
+            guard let message else { return }
+            UIAccessibility.post(notification: .announcement, argument: message.text)
+        }
         .sheet(isPresented: $viewModel.isShowingCancelSheet) {
             CancelSubscriptionSheet(
                 onKeepPremium: viewModel.onKeepPremium,
                 onCancelAnyway: viewModel.onCancelAnyway
             )
             .presentationDetents([.medium, .large])
+        }
+        .sheet(isPresented: $showPrivacyPolicy) {
+            SafariView(url: AppLinks.privacyPolicy).ignoresSafeArea()
+        }
+        .sheet(isPresented: $showTerms) {
+            SafariView(url: AppLinks.termsAndConditions).ignoresSafeArea()
         }
     }
 
@@ -118,26 +143,21 @@ struct PaywallView: View {
                 .font(.headline)
                 .foregroundColor(.textPrimary)
 
-            if viewModel.uiState.showsManageSubscription {
-                Button(action: viewModel.onManageSubscriptionTapped) {
-                    Text("Gestionar suscripción")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundColor(.accentPurple)
-                        .frame(maxWidth: .infinity)
-                        .multilineTextAlignment(.center)
-                        .padding(.vertical, 8)
-                        .frame(minHeight: 48)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 16)
-                                .stroke(Color.accentPurple.opacity(0.6), lineWidth: 1)
-                        )
-                }
+            Button(action: viewModel.onManageSubscriptionTapped) {
+                Text("Gestionar suscripción")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(.accentPurple)
+                    .frame(maxWidth: .infinity)
+                    .multilineTextAlignment(.center)
+                    .padding(.vertical, 8)
+                    .frame(minHeight: 48)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 16)
+                            .stroke(Color.accentPurple.opacity(0.6), lineWidth: 1)
+                    )
             }
 
-            messageBanner
-
-            // QA affordance — Android keeps the same control behind BuildConfig.DEBUG. Here it
-            // also reaches TestFlight while billing is a mock, and never the App Store.
+            // QA affordance, DEBUG builds only, like Android's.
             if viewModel.uiState.canUseTestPremium {
                 Button("Quitar premium (solo pruebas)") { viewModel.setTestPremium(false) }
                     .font(.footnote)
@@ -152,13 +172,7 @@ struct PaywallView: View {
     @ViewBuilder
     private var purchaseSection: some View {
         VStack(spacing: 12) {
-            if viewModel.uiState.isComingSoon {
-                comingSoonButton
-                Text("Estamos preparando las suscripciones premium.")
-                    .font(.caption2)
-                    .foregroundColor(.textSecondary)
-                    .multilineTextAlignment(.center)
-            } else if viewModel.uiState.isLoadingOffers {
+            if viewModel.uiState.isLoadingOffers {
                 ProgressView()
                     .tint(.accentPurple)
                     .frame(height: 52)
@@ -173,10 +187,7 @@ struct PaywallView: View {
                     .multilineTextAlignment(.center)
             }
 
-            if viewModel.uiState.showsRestore {
-                restoreButton
-            }
-            messageBanner
+            restoreButton
 
             if viewModel.uiState.canUseTestPremium {
                 Button("Activar premium (solo pruebas)") { viewModel.setTestPremium(true) }
@@ -189,21 +200,28 @@ struct PaywallView: View {
         }
     }
 
-    /// Same shape as "Suscribirme" so the screen does not jump when billing goes live — only
-    /// dimmed and disabled, the way iOS shows a control that cannot be used yet.
-    private var comingSoonButton: some View {
-        Button {} label: {
-            Text("Próximamente")
-                .font(.callout.weight(.semibold))
-                .foregroundColor(.bgDark)
-                .frame(maxWidth: .infinity)
-                .multilineTextAlignment(.center)
-                .padding(.vertical, 8)
-                .frame(minHeight: 52)
-                .background(Color.accentPurple.opacity(0.5))
-                .cornerRadius(16)
+    /// Side by side when they fit; stacked at large text sizes.
+    private var legalLinks: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 24) { legalButtons }
+            VStack(spacing: 0) { legalButtons }
         }
-        .disabled(true)
+    }
+
+    @ViewBuilder
+    private var legalButtons: some View {
+        legalButton("Política de privacidad") { showPrivacyPolicy = true }
+        legalButton("Términos y condiciones") { showTerms = true }
+    }
+
+    private func legalButton(_ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.caption)
+                .foregroundColor(.textSecondary)
+                .frame(minHeight: 44)
+        }
+        .accessibilityAddTraits(.isLink)
     }
 
     /// Android's equivalent is a bare sentence with no way out. A retry is cheap here and the
@@ -234,13 +252,12 @@ struct PaywallView: View {
                 let isSelected = viewModel.uiState.selectedOffer?.id == offer.id
                 Button { viewModel.selectOffer(offer) } label: {
                     HStack(spacing: 12) {
-                        // A radio button next to a single option is noise. The App Store sells
-                        // one product id per plan, so today there is exactly one — a second plan
-                        // means a second product id, and then the picker earns its place.
+                        // A radio button next to a single option is noise.
                         if viewModel.uiState.offers.count > 1 {
                             Image(systemName: isSelected ? "largecircle.fill.circle" : "circle")
                                 .font(.system(size: 20))
                                 .foregroundColor(isSelected ? .accentPurple : .textSecondary)
+                                .accessibilityHidden(true)
                         }
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: offer.priceDescription)
@@ -288,9 +305,9 @@ struct PaywallView: View {
             .cornerRadius(16)
         }
         .disabled(!viewModel.uiState.canSubscribe)
+        .accessibilityLabel("Suscribirme")
     }
 
-    /// Play has no restore action, so Android has none either. The App Store requires one.
     private var restoreButton: some View {
         Button { Task { await viewModel.restorePurchases() } } label: {
             Group {
@@ -307,25 +324,41 @@ struct PaywallView: View {
             .padding(.vertical, 8)
             .frame(minHeight: 44)
         }
-        .disabled(viewModel.uiState.isRestoring)
+        .disabled(viewModel.uiState.isRestoring || viewModel.uiState.isPurchasing)
+        .accessibilityLabel("Restaurar compras")
     }
 
-    /// iOS has no snackbar. An inline banner keeps the message next to the button that caused it
-    /// instead of interrupting with an alert the user has to dismiss.
+    /// iOS has no snackbar. Pinned to the bottom edge, outside the scroll: inline it was drawn
+    /// below the fold, and a failed purchase looked like nothing had happened.
     @ViewBuilder
     private var messageBanner: some View {
         if let message = viewModel.uiState.message {
             Button(action: viewModel.onMessageShown) {
-                Text(verbatim: message.text)
-                    .scaledFont(size: 13)
-                    .foregroundColor(.textPrimary)
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(12)
-                    .background(Color.surface)
-                    .cornerRadius(12)
+                HStack(spacing: 12) {
+                    Text(verbatim: message.text)
+                        .scaledFont(size: 14)
+                        .foregroundColor(.textPrimary)
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: "xmark")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundColor(.textSecondary)
+                        .accessibilityHidden(true)
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
+                .frame(minHeight: 48)
+                .background(Color.surface)
+                .cornerRadius(12)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12)
+                        .stroke(Color.outline.opacity(0.4), lineWidth: 1)
+                )
             }
             .accessibilityHint("Toca para descartar")
+            .padding(.horizontal, 24)
+            .padding(.vertical, 8)
+            .background(Color.bgDark)
         }
     }
 
@@ -339,6 +372,7 @@ struct PaywallView: View {
                         .font(.system(size: 18))
                         .foregroundColor(.accentPurple)
                 )
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.subheadline.weight(.semibold))
@@ -351,17 +385,14 @@ struct PaywallView: View {
         // Without this each row is only as wide as its text and gets centred on its own, so the
         // icons stop lining up as soon as one body wraps differently (visible in English).
         .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 }
 
-#Preview("Próximamente") {
-    let premium = PremiumServices.make(usesRealBilling: false)
+#Preview {
+    let premium = PremiumServices.live
     return NavigationStack {
-        PaywallView(
-            premiumGate: premium.gate,
-            store: premium.store,
-            purchaseAvailability: premium.purchaseAvailability,
-            testControls: premium.testControls
-        )
+        PaywallView(premiumGate: premium.gate, store: premium.store, testControls: premium.testControls)
     }
+    .preferredColorScheme(.dark)
 }

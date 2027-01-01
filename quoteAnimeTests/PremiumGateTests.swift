@@ -4,9 +4,9 @@ import Testing
 
 /// Mirrors Android's `di/PremiumGate.kt`: FREE_HABIT_LIMIT = 3, UNLIMITED_HABITS = Int.MAX_VALUE.
 ///
-/// Since StoreKit landed the gate no longer owns the answer — it proxies a
-/// `PremiumEntitlementSource`. These tests drive that source by hand; what StoreKit puts in it is
-/// `PremiumEntitlementTests`' job.
+/// The gate does not own the answer — it proxies a
+/// `PremiumEntitlementSource`. These tests drive that source by hand; what RevenueCat puts in it is
+/// `RevenueCatPremiumTests`' job.
 @Suite("PremiumGate")
 struct PremiumGateTests {
 
@@ -54,22 +54,18 @@ struct PremiumGateTests {
         let gate = PremiumGate(source: FakeEntitlementSource(isPremium: false), paymentsEnabled: false)
 
         #expect(gate.maxActiveHabits == Int.max)
-        #expect(gate.unlocksPremiumFeatures == true)
         // Los anuncios leen isPremium: tienen que seguir apareciendo.
         #expect(gate.isPremium == false)
     }
 
-    @Test("con los pagos encendidos las sugerencias premium siguen con candado")
-    func paymentsOnKeepsLocks() {
-        let gate = PremiumGate.fake()
-        let premiumOnly = HabitTemplate(
-            id: "t", title: "t", iconKey: "star", order: 0,
-            themeColorIndex: nil, themeKey: nil, isPremiumOnly: true
-        )
+    @Test("estadísticas y protector piden pagos encendidos y Premium", arguments: [
+        (true, true, true, 2), (true, false, false, 0), (false, true, false, 0), (false, false, false, 0),
+    ])
+    func premiumFeatures(payments: Bool, premium: Bool, expected: Bool, gaps: Int) {
+        let gate = PremiumGate(source: FakeEntitlementSource(isPremium: premium), paymentsEnabled: payments)
 
-        #expect(premiumOnly.isLocked(isPremium: gate.unlocksPremiumFeatures) == true)
-        let free = PremiumGate(source: FakeEntitlementSource(), paymentsEnabled: false)
-        #expect(premiumOnly.isLocked(isPremium: free.unlocksPremiumFeatures) == false)
+        #expect(gate.hasPremiumFeatures == expected)
+        #expect(gate.protectedGapsPerMonth == gaps)
     }
 
     @Test("el build que se publica tiene los pagos apagados")

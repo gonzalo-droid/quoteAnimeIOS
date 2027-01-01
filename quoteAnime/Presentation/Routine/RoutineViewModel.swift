@@ -15,6 +15,12 @@ struct RoutineUiState {
     var globalStreak: StreakState = StreakState()
     var isLoading: Bool = false
     var maxHabits: Int = PremiumGate.freeHabitLimit
+    /// Off while payments are: nothing sells the statistics then.
+    var showStats: Bool = false
+    /// False opens the paywall instead.
+    var canOpenStats: Bool = false
+    /// Restoring was refused: the plan's limit of active habits is reached.
+    var isShowingLimitMessage: Bool = false
     var canAddHabit: Bool { activeCount < maxHabits }
     var isEmpty: Bool { !isLoading && habits.isEmpty }
 }
@@ -37,6 +43,7 @@ final class RoutineViewModel: ObservableObject {
     /// `routine_tab_opened` once per visit: `onAppear` also fires on the way back from a habit's
     /// detail, which Android's `init {}` never sees.
     private var didTrackOpen = false
+    private var premiumChanges: AnyCancellable?
     /// "Now", injectable so a test can pin the day the streaks are computed on.
     private let clock: () -> Date
 
@@ -66,7 +73,12 @@ final class RoutineViewModel: ObservableObject {
         self.premiumGate = premiumGate
         self.analytics = analytics
         self.clock = clock
-        self.uiState.maxHabits = premiumGate.maxActiveHabits
+        readPlan()
+        premiumChanges = premiumGate.isPremiumPublisher
+            .removeDuplicates()
+            .dropFirst()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in self?.reload() }
     }
 
     func onAppear() {
@@ -132,11 +144,17 @@ final class RoutineViewModel: ObservableObject {
     }
 
     func onUnarchive(_ habitId: String) {
+        let habit = uiState.habits.first { $0.id == habitId }?.habit
         Task {
             do {
                 try await unarchiveHabitUseCase.execute(id: habitId)
+                if let habit {
+                    await habitReminderScheduler.schedule(habit: habit)
+                }
                 await load()
                 await routineWidgetRefresher.refresh()
+            } catch UnarchiveHabitError.habitLimitReached {
+                uiState.isShowingLimitMessage = true
             } catch {
                 print("[RoutineViewModel] unarchive error: \(error)")
             }
@@ -180,7 +198,13 @@ final class RoutineViewModel: ObservableObject {
         } catch {
             print("[RoutineViewModel] load error: \(error)")
         }
-        uiState.maxHabits = premiumGate.maxActiveHabits
+        readPlan()
         uiState.isLoading = false
+    }
+
+    private func readPlan() {
+        uiState.maxHabits = premiumGate.maxActiveHabits
+        uiState.showStats = premiumGate.paymentsEnabled
+        uiState.canOpenStats = premiumGate.hasPremiumFeatures
     }
 }

@@ -18,6 +18,8 @@ enum WidgetSharedKey {
     static let quoteId            = "widget_quote_id"
     static let updateTimesPerDay  = "widget_update_times_per_day"
     static let habitSnapshot      = "habit_widget_snapshot"
+    /// `HabitWidgetLock.lockedKey`. Absent means "not locked".
+    static let habitWidgetLocked  = "habit_widget_locked"
     /// The anime selection, mirrored into the App Group by `UserPreferencesStore`. Empty or
     /// absent means "all animes", exactly as in the app and on Android.
     static let selectedCategoryIds = "pref_selected_category_ids"

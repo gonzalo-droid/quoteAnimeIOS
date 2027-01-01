@@ -31,6 +31,12 @@ enum TestCalendar {
         fixed.date(byAdding: .day, value: offset, to: today)!
     }
 
+    /// Noon of a `yyyy-MM-dd` day, the way Android's tests write `LocalDate.parse`.
+    static func date(_ text: String) -> Date {
+        let parts = text.split(separator: "-").compactMap { Int($0) }
+        return fixed.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 12))!
+    }
+
     /// A specific wall-clock time on the day `offset` days from `today`.
     static func day(_ offset: Int, hour: Int, minute: Int = 0) -> Date {
         let start = fixed.startOfDay(for: day(offset))

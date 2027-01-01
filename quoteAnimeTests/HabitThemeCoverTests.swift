@@ -127,25 +127,15 @@ struct HabitThemeCoverTests {
 
     // MARK: - Default suggestion (64f9b8b)
 
-    @Test("un hábito nuevo arranca con la primera sugerencia que el usuario puede usar", arguments: [false, true])
-    func newHabitStartsFromFirstUsableTemplate(isPremium: Bool) throws {
+    @Test("un hábito nuevo arranca con la primera sugerencia")
+    func newHabitStartsFromFirstTemplate() throws {
         let (viewModel, _) = makeEditor()
-        let first = try #require(DefaultHabitTemplates.all.first { !$0.isLocked(isPremium: isPremium) })
+        let first = try #require(DefaultHabitTemplates.all.first)
 
-        viewModel.applyDefaultTemplate(from: DefaultHabitTemplates.all, isPremium: isPremium)
+        viewModel.applyDefaultTemplate(from: DefaultHabitTemplates.all)
 
         #expect(viewModel.uiState.templateId == first.id)
         #expect(viewModel.uiState.themeKey == first.themeKey)
-    }
-
-    @Test("nunca aplica una sugerencia con candado")
-    func neverAppliesALockedTemplate() throws {
-        let (viewModel, _) = makeEditor()
-        let lockedOnly = DefaultHabitTemplates.all.filter(\.isPremiumOnly)
-
-        viewModel.applyDefaultTemplate(from: lockedOnly, isPremium: false)
-
-        #expect(viewModel.uiState.templateId == nil)
     }
 
     @Test("no pisa una sugerencia ya elegida ni un hábito que se está editando")
@@ -153,14 +143,14 @@ struct HabitThemeCoverTests {
         let (viewModel, _) = makeEditor()
         let saiyan = try #require(DefaultHabitTemplates.all.first { $0.themeKey == "saiyan" })
         viewModel.onTemplateSelected(saiyan)
-        viewModel.applyDefaultTemplate(from: DefaultHabitTemplates.all, isPremium: false)
+        viewModel.applyDefaultTemplate(from: DefaultHabitTemplates.all)
         #expect(viewModel.uiState.templateId == saiyan.id)
 
         let habit = HabitFixture.make(id: "h", title: "Leer")
         let (editing, _) = makeEditor(habitId: "h", seed: [habit])
         editing.onAppear()
         await settle()
-        editing.applyDefaultTemplate(from: DefaultHabitTemplates.all, isPremium: false)
+        editing.applyDefaultTemplate(from: DefaultHabitTemplates.all)
         #expect(editing.uiState.templateId == nil)
         #expect(editing.uiState.title == "Leer")
     }

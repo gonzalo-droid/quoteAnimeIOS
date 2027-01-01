@@ -4,13 +4,12 @@ import Foundation
 /// `DataSnapshot.toHabitTemplateDto()` (`492f80f`). The node key is the template id.
 ///
 /// Same rules as Android where Android has one: no `title` or no `iconKey` drops the template,
-/// a missing `order` is 0, a missing `isPremiumOnly` is false, the theme fields are optional.
+/// a missing `order` is 0, the theme fields are optional. The node's `isPremiumOnly` is ignored: no
+/// theme is sold, whatever the remote list says.
 /// Where Android would throw on a value of the wrong type, iOS decides per field:
 /// - `order` of the wrong type → 0 (it only sorts).
 /// - `themeColorIndex` of the wrong type, or outside `HabitPalette` → nil (the habit keeps the
 ///   editor's colour instead of persisting an index no swatch has).
-/// - `isPremiumOnly` of the wrong type → the template is **dropped**: guessing false would hand a
-///   premium theme to everyone.
 struct HabitTemplateDTO: Equatable {
     let id: String
     let title: String
@@ -18,7 +17,6 @@ struct HabitTemplateDTO: Equatable {
     let order: Int
     let themeColorIndex: Int?
     let themeKey: String?
-    let isPremiumOnly: Bool
 
     init(
         id: String,
@@ -26,8 +24,7 @@ struct HabitTemplateDTO: Equatable {
         iconKey: String,
         order: Int = 0,
         themeColorIndex: Int? = nil,
-        themeKey: String? = nil,
-        isPremiumOnly: Bool = false
+        themeKey: String? = nil
     ) {
         self.id = id
         self.title = title
@@ -35,7 +32,6 @@ struct HabitTemplateDTO: Equatable {
         self.order = order
         self.themeColorIndex = themeColorIndex
         self.themeKey = themeKey
-        self.isPremiumOnly = isPremiumOnly
     }
 
     init?(key: String, value: Any) {
@@ -45,13 +41,6 @@ struct HabitTemplateDTO: Equatable {
               !iconKey.isEmpty
         else { return nil }
 
-        let isPremiumOnly: Bool
-        switch dict["isPremiumOnly"] {
-        case nil, is NSNull: isPremiumOnly = false
-        case let flag as Bool: isPremiumOnly = flag
-        default: return nil
-        }
-
         let themeKey = (dict["themeKey"] as? String).flatMap { $0.isEmpty ? nil : $0 }
         self.init(
             id: key,
@@ -59,8 +48,7 @@ struct HabitTemplateDTO: Equatable {
             iconKey: iconKey,
             order: dict["order"] as? Int ?? 0,
             themeColorIndex: dict["themeColorIndex"] as? Int,
-            themeKey: themeKey,
-            isPremiumOnly: isPremiumOnly
+            themeKey: themeKey
         )
     }
 
@@ -85,8 +73,7 @@ struct HabitTemplateDTO: Equatable {
             iconKey: iconKey,
             order: order,
             themeColorIndex: themeColorIndex.flatMap { (0..<paletteSize).contains($0) ? $0 : nil },
-            themeKey: themeKey,
-            isPremiumOnly: isPremiumOnly
+            themeKey: themeKey
         )
     }
 }
