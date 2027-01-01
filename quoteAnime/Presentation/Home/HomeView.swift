@@ -103,6 +103,7 @@ private struct HomeContentView: View {
                     .scrollTargetLayout()
                 }
                 .scrollTargetBehavior(.paging)
+                .withoutScrollEdgeEffect()
                 .ignoresSafeArea()
                 // On appear too: a cold launch from the widget asks before the pager exists.
                 .onAppear { scrollIfRequested(proxy) }
@@ -139,6 +140,19 @@ private struct HomeContentView: View {
             onShare:    { viewModel.currentIndex = index; viewModel.buildShareImage() },
             onExplore:  { viewModel.openCatalog() }
         )
+    }
+}
+
+private extension View {
+    /// iOS 26 darkens scrolling content under the status bar, which drew a dark band across the
+    /// top of the full-screen picture.
+    @ViewBuilder
+    func withoutScrollEdgeEffect() -> some View {
+        if #available(iOS 26, *) {
+            scrollEdgeEffectHidden(true, for: .all)
+        } else {
+            self
+        }
     }
 }
 
