@@ -250,7 +250,11 @@ struct CatalogView: View {
     // MARK: - Vista 3: Detail
 
     private func detailView(quote: Quote) -> some View {
-        QuoteDetailView(quote: quote, onBack: { viewModel.onBackFromDetail() }) {
+        QuoteDetailView(
+            quote: quote,
+            onBack: { viewModel.onBackFromDetail() },
+            onLike: { viewModel.onToggleFavorite(quote) }
+        ) {
             VStack(spacing: 16) {
                 HStack(spacing: 20) {
                     // Favorite

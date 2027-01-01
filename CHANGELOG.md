@@ -12,6 +12,7 @@ Versions follow `MAJOR.MINOR.PATCH` — bumped in Xcode under `MARKETING_VERSION
 - **Premium con RevenueCat** (apagado hasta crear los productos y las claves): planes mensual y anual, "Restaurar compras", privacidad y términos en el paywall.
 - **Estadísticas** de semana, mes y año y **protector de racha** (2 días sueltos al mes por hábito), solo con Premium y con los pagos encendidos.
 - **Explorar por anime**: un botón nuevo abre la lista de animes, cada uno con su color y cuántas frases tiene. No cambia los animes elegidos en Ajustes.
+- Doble toque sobre una frase (Inicio y detalle de Explorar) la guarda en favoritos con un corazón animado. Nunca la quita: para eso está el botón.
 
 ### Changed
 - En Explorar, Favoritos, Animes y Todas van en color sólido para distinguirse de las emociones.
