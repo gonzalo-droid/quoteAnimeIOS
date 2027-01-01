@@ -4682,22 +4682,6 @@
         }
       }
     },
-    "Por emoción" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "By emotion"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Por emoción"
-          }
-        }
-      }
-    },
     "Practicar artes marciales" : {
       "comment" : "VoiceOver name of a habit icon in the icon picker",
       "localizations" : {
@@ -6052,6 +6036,22 @@
         }
       }
     },
+    "Ver todos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See all"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver todos"
+          }
+        }
+      }
+    },
     "Versión" : {
       "localizations" : {
         "en" : {
@@ -6376,6 +6376,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Borrar este hábito?"
+          }
+        }
+      }
+    },
+    "¿Qué necesitas hoy?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What do you need today?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué necesitas hoy?"
           }
         }
       }

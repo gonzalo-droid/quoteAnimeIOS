@@ -11,11 +11,11 @@ Versions follow `MAJOR.MINOR.PATCH` — bumped in Xcode under `MARKETING_VERSION
 ### Added
 - **Premium con RevenueCat** (apagado hasta crear los productos y las claves): planes mensual y anual, "Restaurar compras", privacidad y términos en el paywall.
 - **Estadísticas** de semana, mes y año y **protector de racha** (2 días sueltos al mes por hábito), solo con Premium y con los pagos encendidos.
-- **Explorar por anime**: un botón nuevo abre la lista de animes, cada uno con su color y cuántas frases tiene. No cambia los animes elegidos en Ajustes.
+- **Explorar por anime**: una fila con las portadas de los animes con más frases, y "Ver todos" abre la lista completa. No cambia los animes elegidos en Ajustes.
 - Doble toque sobre una frase (Inicio y detalle de Explorar) la guarda en favoritos con un corazón animado. Nunca la quita: para eso está el botón.
 
 ### Changed
-- En Explorar, Favoritos, Animes y Todas van en color sólido para distinguirse de las emociones.
+- Explorar tiene un diseño nuevo: Favoritos y Todas arriba, las portadas de los animes y las emociones en formato compacto.
 - Con los pagos encendidos, el widget por hábito es Premium y sin él muestra un candado; quien ya tenía uno puesto al actualizar lo conserva.
 - Con los pagos encendidos, restaurar un hábito archivado también respeta el límite de tu plan, y la app te avisa.
 - Los temas Pokémon y Black Clover son gratis, también en la bienvenida, que ahora se desplaza si no entra en la pantalla.
@@ -26,6 +26,7 @@ Versions follow `MAJOR.MINOR.PATCH` — bumped in Xcode under `MARKETING_VERSION
 ### Fixed
 - Restaurar un hábito archivado desde la lista vuelve a programar su recordatorio.
 - El paywall muestra sus avisos (compra fallida, cancelada, restaurada) fijos al pie de la pantalla; antes quedaban fuera de la vista.
+- En iOS 26 o superior, la imagen de la frase en Inicio llega hasta el borde superior sin una franja oscura bajo la barra de estado.
 - En Explorar, una frase marcada como favorita sigue marcada al volver a abrir la misma lista.
 
 ## [1.2.2] — 2026-12

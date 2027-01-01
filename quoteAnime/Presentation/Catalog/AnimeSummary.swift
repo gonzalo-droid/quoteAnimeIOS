@@ -6,6 +6,8 @@ struct AnimeSummary: Identifiable, Equatable {
     /// Picks the card's colour.
     let slug: String?
     let quoteCount: Int
+    /// Cover of the Explore row; nil until /imagenes has one for this anime.
+    var imageUrl: String? = nil
 
     var id: String { name }
 
@@ -13,8 +15,13 @@ struct AnimeSummary: Identifiable, Equatable {
     static func list(from quotes: [Quote]) -> [AnimeSummary] {
         Dictionary(grouping: quotes, by: \.anime)
             .filter { QuoteText.nonBlank($0.key) != nil }
-            .map { AnimeSummary(name: $0.key, slug: $0.value.lazy.compactMap(\.animeSlug).first, quoteCount: $0.value.count) }
+            .map { AnimeSummary(name: $0.key, slug: $0.value.lazy.compactMap(\.animeSlug).first, quoteCount: $0.value.count, imageUrl: $0.value.lazy.compactMap(\.imageUrl).first) }
             .sorted { $0.name < $1.name }
+    }
+
+    /// The Explore row: the animes with the most quotes first. The full list is behind "Ver todos".
+    static func featured(from animes: [AnimeSummary]) -> [AnimeSummary] {
+        Array(animes.sorted { ($1.quoteCount, $0.name) < ($0.quoteCount, $1.name) }.prefix(10))
     }
 
     /// An anime added to the database after this build has no colour here: it gets the app's purple.
